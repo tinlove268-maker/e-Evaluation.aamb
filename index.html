@@ -1,0 +1,3329 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="no-referrer">
+    <title>ระบบส่งข้อมูลแบบประเมินกำลังพลดีเด่น | ฝธก./กพ.พัน.ซบร.บ.ทบ.</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- html2pdf.js for 100% reliable A4 PDF export/print on Mobile, iPad, and Desktop -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        sarabun: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        crimson: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            200: '#fecaca',
+                            300: '#fca5a5',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d',
+                        },
+                        formblue: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: #ffffff;
+            color: #000000;
+            overflow-x: hidden;
+            padding-bottom: 84px;
+        }
+        @media (min-width: 1024px) {
+            body {
+                padding-bottom: 24px;
+            }
+        }
+
+        /* Official Form Styling (Keep Original Blue/White Aesthetic) */
+        .official-paper {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+            border: 1.5px solid #1e3a8a;
+        }
+        .official-header-bar {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            font-weight: 700;
+            padding: 8px 12px;
+            font-size: 1rem;
+        }
+        .official-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        .official-table th,
+        .official-table td {
+            border: 1px solid #94a3b8;
+            padding: 6px 8px;
+            vertical-align: middle;
+            word-wrap: break-word;
+        }
+        .official-table th {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .official-input {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            display: block;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 16px; /* Prevent iOS auto-zoom */
+            font-family: 'Sarabun', sans-serif;
+            color: #0f172a;
+            background-color: #ffffff;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        @media (min-width: 768px) {
+            .official-input {
+                font-size: 15px;
+                padding: 7px 10px;
+            }
+        }
+        .official-input:focus {
+            outline: none;
+            border-color: #1e3a8a;
+            box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
+        }
+        input[type="date"].official-input {
+            -webkit-appearance: none;
+            appearance: none;
+            min-height: 42px;
+        }
+
+        /* Score Stepper Buttons */
+        .score-stepper-btn {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            user-select: none;
+            touch-action: manipulation;
+            transition: transform 0.1s, background-color 0.15s;
+        }
+        .score-stepper-btn:active {
+            transform: scale(0.92);
+        }
+        .score-number-box {
+            width: 46px;
+            height: 34px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 16px;
+            border: 1.5px solid #1e3a8a;
+            border-radius: 8px;
+            color: #1e3a8a;
+            background: #eff6ff;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Print Media Rules */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            body.printing-direct-area > *:not(#direct-print-area) {
+                display: none !important;
+            }
+            body.printing-direct-area #direct-print-area {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #direct-print-sheet {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans text-black bg-white min-h-screen">
+
+    <!-- Top Header (Red & White Theme, Black Text) -->
+    <header class="bg-white border-b-2 border-crimson-600 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+            <!-- Brand & Soldier Holding Golden Shield with Laurel Wreath Logo -->
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-b from-[#7f1d1d] to-[#450a0a] border-2 border-amber-400 shadow-md flex items-center justify-center shrink-0 overflow-hidden">
+                    <svg class="w-11 h-11 sm:w-13 sm:h-13" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="goldShieldGrad" x1="22" y1="26" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FEF08A"/>
+                                <stop offset="35%" stop-color="#FACC15"/>
+                                <stop offset="75%" stop-color="#CA8A04"/>
+                                <stop offset="100%" stop-color="#854D0E"/>
+                            </linearGradient>
+                            <linearGradient id="goldRimGrad" x1="20" y1="24" x2="60" y2="64" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FEF9C3"/>
+                                <stop offset="50%" stop-color="#EAB308"/>
+                                <stop offset="100%" stop-color="#A16207"/>
+                            </linearGradient>
+                            <linearGradient id="camoBase" x1="15" y1="22" x2="65" y2="48" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#2D4A2B"/>
+                                <stop offset="50%" stop-color="#1E351D"/>
+                                <stop offset="100%" stop-color="#142413"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Golden Laurel Wreath -->
+                        <g stroke="#EAB308" stroke-width="1.2" fill="#FACC15">
+                            <path d="M39 69 C26 67 16 58 13 44" fill="none" stroke="#CA8A04" stroke-width="1.8" stroke-linecap="round"/>
+                            <ellipse cx="14" cy="46" rx="2.2" ry="4.5" transform="rotate(-25 14 46)"/>
+                            <ellipse cx="16.5" cy="52" rx="2.3" ry="4.8" transform="rotate(-38 16.5 52)"/>
+                            <ellipse cx="20.5" cy="57.5" rx="2.4" ry="5" transform="rotate(-50 20.5 57.5)"/>
+                            <ellipse cx="25.5" cy="62" rx="2.4" ry="5" transform="rotate(-62 25.5 62)"/>
+                            <ellipse cx="31.5" cy="65.5" rx="2.3" ry="4.8" transform="rotate(-74 31.5 65.5)"/>
+                            <ellipse cx="18.5" cy="48" rx="1.9" ry="3.8" transform="rotate(15 18.5 48)"/>
+                            <ellipse cx="21.5" cy="53.5" rx="2" ry="4" transform="rotate(5 21.5 53.5)"/>
+                            <ellipse cx="26" cy="58" rx="2" ry="4" transform="rotate(-8 26 58)"/>
+                            <ellipse cx="31.5" cy="61.5" rx="2" ry="3.8" transform="rotate(-20 31.5 61.5)"/>
+
+                            <path d="M41 69 C54 67 64 58 67 44" fill="none" stroke="#CA8A04" stroke-width="1.8" stroke-linecap="round"/>
+                            <ellipse cx="66" cy="46" rx="2.2" ry="4.5" transform="rotate(25 66 46)"/>
+                            <ellipse cx="63.5" cy="52" rx="2.3" ry="4.8" transform="rotate(38 63.5 52)"/>
+                            <ellipse cx="59.5" cy="57.5" rx="2.4" ry="5" transform="rotate(50 59.5 57.5)"/>
+                            <ellipse cx="54.5" cy="62" rx="2.4" ry="5" transform="rotate(62 54.5 62)"/>
+                            <ellipse cx="48.5" cy="65.5" rx="2.3" ry="4.8" transform="rotate(74 48.5 65.5)"/>
+                            <ellipse cx="61.5" cy="48" rx="1.9" ry="3.8" transform="rotate(-15 61.5 48)"/>
+                            <ellipse cx="58.5" cy="53.5" rx="2" ry="4" transform="rotate(-5 58.5 53.5)"/>
+                            <ellipse cx="54" cy="58" rx="2" ry="4" transform="rotate(8 54 58)"/>
+                            <ellipse cx="48.5" cy="61.5" rx="2" ry="3.8" transform="rotate(20 48.5 61.5)"/>
+                            <circle cx="40" cy="69" r="2.2" fill="#FEF08A" stroke="#854D0E"/>
+                        </g>
+
+                        <!-- Soldier Camo Shoulders & Arms -->
+                        <path d="M16 44 C15 32 23 26 40 26 C57 26 65 32 64 44 C63 48 58 49 55 46 L52 38 L28 38 L25 46 C22 49 17 48 16 44 Z" fill="url(#camoBase)" stroke="#0F1F0E" stroke-width="1.2"/>
+                        <path d="M20 35 C22 33 25 34 24 37 C23 39 19 38 20 35 Z" fill="#4D7C0F" opacity="0.55"/>
+                        <path d="M55 34 C58 32 61 35 59 38 C57 40 54 37 55 34 Z" fill="#4D7C0F" opacity="0.55"/>
+                        <path d="M27 29 C30 28 32 30 30 32 C28 33 26 31 27 29 Z" fill="#365314" opacity="0.7"/>
+                        <path d="M49 29 C52 28 54 30 52 32 C50 33 48 31 49 29 Z" fill="#365314" opacity="0.7"/>
+                        <path d="M33 25 L40 31 L47 25 L44 23 L40 27 L36 23 Z" fill="#1A2E19" stroke="#3F6212" stroke-width="0.8"/>
+
+                        <!-- Soldier Neck & Head -->
+                        <rect x="36.5" y="20" width="7" height="6" rx="2" fill="#E5B893"/>
+                        <path d="M33.2 13.5 C33.2 8.8 36.2 6.8 40 6.8 C43.8 6.8 46.8 8.8 46.8 13.5 C46.8 18.2 44.2 21.8 40 21.8 C35.8 21.8 33.2 18.2 33.2 13.5 Z" fill="#F3C9A4" stroke="#854D0E" stroke-width="0.6"/>
+                        <path d="M33.2 13 C33.2 8.2 36.2 6.4 40 6.4 C43.8 6.4 46.8 8.2 46.8 13 C46.2 11.2 45.2 10.2 44 10.2 L36 10.2 C34.8 10.2 33.8 11.2 33.2 13 Z" fill="#1E1B18"/>
+                        <ellipse cx="32.7" cy="14.5" rx="1" ry="2" fill="#E5B893"/>
+                        <ellipse cx="47.3" cy="14.5" rx="1" ry="2" fill="#E5B893"/>
+                        <path d="M35.5 13.2 Q37.2 12.6 38.6 13.3" stroke="#1E1B18" stroke-width="1" stroke-linecap="round"/>
+                        <path d="M41.4 13.3 Q42.8 12.6 44.5 13.2" stroke="#1E1B18" stroke-width="1" stroke-linecap="round"/>
+                        <circle cx="37.1" cy="14.4" r="0.85" fill="#1E1B18"/>
+                        <circle cx="42.9" cy="14.4" r="0.85" fill="#1E1B18"/>
+                        <path d="M39.5 16.5 L40 17.3 L40.6 16.5" stroke="#B47B56" stroke-width="0.8" fill="none" stroke-linecap="round"/>
+                        <path d="M38.2 19 Q40 19.6 41.8 19" stroke="#9A5B3A" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+
+                        <!-- Large Golden Shield -->
+                        <path d="M24 33.5 L40 28.5 L56 33.5 V46.5 C56 56.5 40 64 40 64 C40 64 24 56.5 24 46.5 V33.5 Z" fill="url(#goldShieldGrad)" stroke="url(#goldRimGrad)" stroke-width="2.2" stroke-linejoin="round"/>
+                        <path d="M26.8 35.4 L40 31.3 L53.2 35.4 V46 C53.2 54.2 40 60.8 40 60.8 C40 60.8 26.8 54.2 26.8 46 V35.4 Z" fill="none" stroke="#FEF9C3" stroke-width="0.9" opacity="0.85"/>
+
+                        <!-- Royal Thai Army Emblem Silhouette on Shield -->
+                        <g fill="#FEF08A" stroke="#92400E" stroke-width="0.6">
+                            <path d="M40 35.5 L41.4 39.5 L38.6 39.5 Z"/>
+                            <circle cx="40" cy="41.2" r="2.2"/>
+                            <path d="M34 44.5 C36.5 43.2 43.5 43.2 46 44.5 C44 46.2 36 46.2 34 44.5 Z"/>
+                            <circle cx="40" cy="47.8" r="3.4" fill="#FACC15"/>
+                            <path d="M33.5 52.5 Q40 54.8 46.5 52.5 L45.5 54.5 Q40 56.5 34.5 54.5 Z"/>
+                        </g>
+
+                        <!-- Soldier Hands Gripping Top Edges of Shield -->
+                        <g fill="#F3C9A4" stroke="#78350F" stroke-width="0.8">
+                            <rect x="21.5" y="30.5" width="6.5" height="4.8" rx="2.2" transform="rotate(-15 21.5 30.5)"/>
+                            <line x1="23.5" y1="30.2" x2="24.2" y2="34.2" stroke="#9A5B3A" stroke-width="0.7"/>
+                            <line x1="25.5" y1="29.8" x2="26.2" y2="33.8" stroke="#9A5B3A" stroke-width="0.7"/>
+                            <rect x="52" y="29" width="6.5" height="4.8" rx="2.2" transform="rotate(15 52 29)"/>
+                            <line x1="54.2" y1="29.8" x2="53.5" y2="33.8" stroke="#9A5B3A" stroke-width="0.7"/>
+                            <line x1="56.2" y1="30.2" x2="55.5" y2="34.2" stroke="#9A5B3A" stroke-width="0.7"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-2 py-0.5 rounded-md bg-crimson-600 text-white text-[11px] sm:text-xs font-bold tracking-wide">ฝธก./กพ.พัน.ซบร.บ.ทบ.</span>
+                        <span id="connection-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-black border border-crimson-300">
+                            <span class="w-2 h-2 rounded-full bg-crimson-600"></span>
+                            <span>โหมดในเครื่อง</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300" title="เข้ารหัส SHA-256 และป้องกันการแทรกแซง">
+                            <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                            <span class="hidden sm:inline">ระบบป้องกันความปลอดภัย</span>
+                        </span>
+                    </div>
+                    <h1 class="text-sm sm:text-lg font-bold text-black truncate mt-0.5">ระบบประเมินคัดเลือกกำลังพลดีเด่นประจำเดือน</h1>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Tabs -->
+            <nav class="hidden lg:flex items-center gap-1.5 bg-crimson-50 p-1.5 rounded-2xl border border-crimson-200">
+                <button type="button" onclick="switchTab('form')" id="tab-btn-form" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-crimson-600 text-white shadow-sm">
+                    <i class="fa-solid fa-file-pen"></i>
+                    <span>กรอกแบบประเมิน</span>
+                </button>
+                <button type="button" onclick="requestProtectedTab('monthly')" id="tab-btn-monthly" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-black hover:bg-white">
+                    <i class="fa-solid fa-trophy text-amber-500"></i>
+                    <span>ผลกำลังพลรายเดือน</span>
+                    <i id="lock-icon-monthly" class="fa-solid fa-lock text-xs text-crimson-600"></i>
+                </button>
+                <button type="button" onclick="requestProtectedTab('dashboard')" id="tab-btn-dashboard" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-black hover:bg-white">
+                    <i class="fa-solid fa-chart-pie text-crimson-600"></i>
+                    <span>ติดตามผล (ส่วนกลาง)</span>
+                    <span id="nav-count-badge" class="px-2 py-0.5 text-xs rounded-full bg-crimson-100 text-black font-bold border border-crimson-300">0</span>
+                    <i id="lock-icon-dashboard" class="fa-solid fa-lock text-xs text-crimson-600"></i>
+                </button>
+                <button type="button" onclick="requestProtectedTab('setup')" id="tab-btn-setup" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-black hover:bg-white">
+                    <i class="fa-solid fa-gear text-crimson-600"></i>
+                    <span>ตั้งค่า</span>
+                    <i id="lock-icon-setup" class="fa-solid fa-lock text-xs text-crimson-600"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: EVALUATION FORM (SUB-UNITS)                                    -->
+        <!-- ===================================================================== -->
+        <section id="view-form" class="space-y-4">
+            <!-- Unit Verification & Quick Actions Card -->
+            <div class="bg-white border-2 border-crimson-600 rounded-2xl p-4 sm:p-5 shadow-sm no-print">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-crimson-100">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-black flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-crimson-600 text-white flex items-center justify-center text-sm"><i class="fa-solid fa-building-shield"></i></span>
+                            ข้อมูลหน่วยงานย่อยผู้ส่งแบบประเมิน
+                        </h2>
+                        <p class="text-xs sm:text-sm text-black/80 mt-0.5">เลือกสังกัดหน่วย กรอกรหัสผ่านของหน่วย และเลือกประเภทแบบประเมิน</p>
+                    </div>
+                    <button type="button" onclick="openUnitHistoryModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-crimson-50 hover:bg-crimson-100 active:scale-95 text-black border border-crimson-400 text-xs sm:text-sm font-bold transition shrink-0">
+                        <i class="fa-solid fa-clock-rotate-left text-crimson-600"></i>
+                        <span>ดู / แก้ไขข้อมูลที่ส่งแล้วของหน่วย</span>
+                    </button>
+                </div>
+
+                <!-- Period, Unit & Passcode Controls -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-black mb-1">ประจำเดือน <span class="text-crimson-600">*</span></label>
+                        <select id="form-period" onchange="syncOfficialHeaderMeta()" class="w-full rounded-xl border-2 border-crimson-200 focus:border-crimson-600 px-3 py-2.5 text-sm sm:text-base font-bold text-black bg-white">
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-black mb-1">สังกัดหน่วยงานย่อย <span class="text-crimson-600">*</span></label>
+                        <select id="unit-select" onchange="syncOfficialHeaderMeta()" class="w-full rounded-xl border-2 border-crimson-200 focus:border-crimson-600 px-3 py-2.5 text-sm sm:text-base font-bold text-black bg-white">
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-black mb-1">รหัสยืนยันตัวตนของหน่วย <span class="text-crimson-600">*</span></label>
+                        <div class="relative">
+                            <input type="password" id="unit-passcode" autocomplete="off" maxlength="32" placeholder="กรอกรหัสผ่านหน่วย" class="w-full rounded-xl border-2 border-crimson-200 focus:border-crimson-600 px-3 py-2.5 pr-10 text-sm sm:text-base font-bold text-black bg-white">
+                            <button type="button" onclick="togglePasscodeVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-black/60 hover:text-black">
+                                <i id="passcode-eye" class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Selector Buttons -->
+                <div>
+                    <label class="block text-xs sm:text-sm font-bold text-black mb-1.5">เลือกประเภทแบบฟอร์มการประเมิน:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" id="btn-form-officer" onclick="selectFormCategory('นายทหารสัญญาบัตร')" class="p-3.5 rounded-xl border-2 border-crimson-600 bg-crimson-600 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-sm transition active:scale-[0.99]">
+                            <i class="fa-solid fa-file-pen text-lg text-white"></i>
+                            <span>แบบประเมินประเภทนายทหารสัญญาบัตร</span>
+                        </button>
+                        <button type="button" id="btn-form-nco" onclick="selectFormCategory('นายทหารประทวน')" class="p-3.5 rounded-xl border-2 border-crimson-200 bg-white text-black hover:border-crimson-600 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition active:scale-[0.99]">
+                            <i class="fa-solid fa-file-pen text-lg text-crimson-600"></i>
+                            <span>แบบประเมินประเภทนายทหารประทวน</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Edit Mode Banner (Hidden unless editing) -->
+                <div id="edit-mode-banner" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border-2 border-amber-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="text-xs sm:text-sm font-bold text-black flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-amber-600 text-base"></i>
+                        <span>กำลังอยู่ในโหมดแก้ไขข้อมูลของ: <span id="editing-nominee-label" class="underline text-crimson-700"></span></span>
+                    </div>
+                    <button type="button" onclick="cancelEditMode()" class="px-3 py-1.5 rounded-lg bg-white border border-amber-600 text-xs font-bold text-black hover:bg-amber-100 self-start sm:self-auto">
+                        ยกเลิกการแก้ไข
+                    </button>
+                </div>
+
+                <!-- Sub-Unit Live Submission Status Indicator -->
+                <div id="subunit-live-status-box" class="mt-4 pt-3 border-t border-crimson-100">
+                    <!-- Rendered dynamically by renderSubUnitLiveStatus() -->
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- OFFICIAL EVALUATION PAPER FORM (EXACT TEMPLATE - DO NOT ALTER)    -->
+            <!-- ================================================================= -->
+            <form id="evaluation-form" onsubmit="handleFormSubmit(event)" class="official-paper rounded-xl shadow-md overflow-hidden">
+                <!-- Document Title Header -->
+                <div class="bg-white border-b-2 border-formblue-900 px-3 py-4 text-center">
+                    <h2 class="text-lg sm:text-xl font-bold text-formblue-900">
+                        แบบประเมินคัดเลือกกำลังพลดีเด่นประจำเดือน (<span id="paper-category-title">นายทหารสัญญาบัตร</span>)
+                    </h2>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-700 mt-1">
+                        ประจำเดือน <span id="paper-period-text">-</span> | สังกัดหน่วย: <span id="paper-unit-text">-</span>
+                    </p>
+                </div>
+
+                <!-- PART 1: NOMINEE INFORMATION -->
+                <div class="official-header-bar">ส่วนที่ 1 : ข้อมูลผู้รับการประเมิน</div>
+                <div class="p-0">
+                    <table class="official-table text-sm">
+                        <tbody>
+                            <tr class="block md:table-row">
+                                <td class="block md:table-cell md:w-1/5 bg-slate-50 font-bold text-slate-900">ยศ - ชื่อ - สกุล <span class="text-red-600">*</span></td>
+                                <td class="block md:table-cell md:w-[30%]">
+                                    <div class="flex gap-1.5">
+                                        <select id="nominee-rank" onchange="syncNomineeFullName()" required class="official-input w-[92px] shrink-0 px-1.5 font-bold" aria-label="ยศผู้รับการประเมิน">
+                                            <option value="">ยศ</option>
+                                            <option value="พ.อ.">พ.อ.</option>
+                                            <option value="พ.ท.">พ.ท.</option>
+                                            <option value="พ.ต.">พ.ต.</option>
+                                            <option value="ร.อ.">ร.อ.</option>
+                                            <option value="ร.ท.">ร.ท.</option>
+                                            <option value="ร.ต.">ร.ต.</option>
+                                            <option value="จ.ส.อ.">จ.ส.อ.</option>
+                                            <option value="จ.ส.ท.">จ.ส.ท.</option>
+                                            <option value="จ.ส.ต.">จ.ส.ต.</option>
+                                            <option value="ส.อ.">ส.อ.</option>
+                                            <option value="ส.ท.">ส.ท.</option>
+                                            <option value="ส.ต.">ส.ต.</option>
+                                        </select>
+                                        <input type="text" id="nominee-fullname-only" oninput="syncNomineeFullName()" maxlength="85" required placeholder="ชื่อ - สกุล เช่น มานะ อดทน" class="official-input flex-1">
+                                    </div>
+                                    <input type="hidden" id="nominee-name" value="">
+                                </td>
+                                <td class="block md:table-cell md:w-1/5 bg-slate-50 font-bold text-slate-900">ตำแหน่ง <span class="text-red-600">*</span></td>
+                                <td class="block md:table-cell md:w-[30%]">
+                                    <input type="text" id="nominee-position" maxlength="120" required placeholder="เช่น ช่างซ่อมเครื่องบิน ชั้น 1" class="official-input">
+                                </td>
+                            </tr>
+                            <tr class="block md:table-row">
+                                <td class="block md:table-cell bg-slate-50 font-bold text-slate-900">สังกัด / ฝ่าย / แผนก <span class="text-red-600">*</span></td>
+                                <td class="block md:table-cell">
+                                    <input type="text" id="nominee-dept" maxlength="120" required placeholder="เช่น หมวดซ่อมบำรุงฯ / แผนก..." class="official-input">
+                                </td>
+                                <td class="block md:table-cell bg-slate-50 font-bold text-slate-900">วันที่บรรจุ</td>
+                                <td class="block md:table-cell">
+                                    <div class="grid grid-cols-3 gap-1.5">
+                                        <select id="appoint-day" onchange="syncAppointDateValue()" class="official-input px-2 text-center" aria-label="วันบรรจุ">
+                                            <option value="">วัน</option>
+                                        </select>
+                                        <select id="appoint-month" onchange="syncAppointDateValue()" class="official-input px-1.5" aria-label="เดือนบรรจุ">
+                                            <option value="">เดือน</option>
+                                        </select>
+                                        <select id="appoint-year" onchange="syncAppointDateValue()" class="official-input px-1.5 text-center" aria-label="ปี พ.ศ. บรรจุ">
+                                            <option value="">ปี พ.ศ.</option>
+                                        </select>
+                                    </div>
+                                    <input type="hidden" id="appoint-date" value="">
+                                </td>
+                            </tr>
+                            <tr class="block md:table-row">
+                                <td class="block md:table-cell bg-slate-50 font-bold text-slate-900">ระยะเวลาปฏิบัติงาน</td>
+                                <td class="block md:table-cell">
+                                    <div class="flex flex-wrap gap-2">
+                                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white cursor-pointer text-sm font-medium">
+                                            <input type="radio" name="serviceDuration" value="ครบ 6 เดือนขึ้นไป" checked class="w-4 h-4 accent-blue-800">
+                                            <span>ครบ 6 เดือนขึ้นไป</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white cursor-pointer text-sm font-medium">
+                                            <input type="radio" name="serviceDuration" value="ไม่ครบ" class="w-4 h-4 accent-blue-800">
+                                            <span>ไม่ครบ</span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td class="block md:table-cell bg-slate-50 font-bold text-slate-900">ประวัติทางวินัย</td>
+                                <td class="block md:table-cell">
+                                    <div class="flex flex-col gap-1.5">
+                                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white cursor-pointer text-sm font-medium">
+                                            <input type="radio" name="disciplineHistory" value="ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน" checked class="w-4 h-4 accent-blue-800 shrink-0">
+                                            <span>ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white cursor-pointer text-sm font-medium">
+                                            <input type="radio" name="disciplineHistory" value="เคยถูกลงทัณฑ์" class="w-4 h-4 accent-blue-800 shrink-0">
+                                            <span>เคยถูกลงทัณฑ์</span>
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- PART 2: PERFORMANCE EVALUATION TABLE (4 CATEGORIES, 10 ITEMS = 100 PTS) -->
+                <div class="official-header-bar flex items-center justify-between">
+                    <span>ส่วนที่ 2 : ตารางการประเมินผลการปฏิบัติงาน</span>
+                    <span class="text-xs font-normal text-blue-100">แตะ − / + หรือพิมพ์คะแนน</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="official-table text-xs sm:text-sm min-w-[640px]">
+                        <thead>
+                            <tr>
+                                <th class="w-14 text-center">ลำดับ</th>
+                                <th class="w-[42%] text-left">หัวข้อและรายละเอียดตัวชี้วัด</th>
+                                <th class="w-16 text-center">คะแนนเต็ม</th>
+                                <th class="w-36 text-center">คะแนนที่ได้</th>
+                                <th class="w-[26%] text-left">หมายเหตุ / หลักฐานเชิงประจักษ์</th>
+                            </tr>
+                        </thead>
+                        <tbody id="criteria-tbody">
+                            <!-- Rendered dynamically by renderOfficialCriteriaTable() -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-formblue-100 font-bold text-slate-900 text-sm sm:text-base">
+                                <td colspan="2" class="text-center py-2.5">รวมคะแนนทั้งสิ้น (คะแนนเต็ม 100 คะแนน)</td>
+                                <td class="text-center py-2.5">100</td>
+                                <td class="text-center py-2.5 text-lg text-formblue-900" id="total-score-cell">0</td>
+                                <td class="text-center py-2.5" id="grade-label-cell">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">ต้องปรับปรุง</span>
+                                </td>
+                            </tr>
+                            <tr class="bg-white">
+                                <td colspan="5" class="text-center text-xs text-slate-700 py-2 font-medium">
+                                    เกณฑ์ระดับคะแนน : 90 - 100 คะแนน = ดีเยี่ยม &nbsp;|&nbsp; 80 - 89 คะแนน = ดีมาก &nbsp;|&nbsp; 70 - 79 คะแนน = ดี &nbsp;|&nbsp; 60 - 69 คะแนน = ปานกลาง &nbsp;|&nbsp; ต่ำกว่า 60 คะแนน = ต้องปรับปรุง
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- PART 3: OUTSTANDING ACHIEVEMENTS -->
+                <div class="official-header-bar">ส่วนที่ 3 : ผลงานเด่นและเหตุผลประกอบการเสนอชื่อ</div>
+                <div class="p-3 sm:p-4 space-y-2.5 bg-white">
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">1. ผลงานดีเด่นด้านการปฏิบัติหน้าที่หรือภารกิจสำคัญ</label>
+                        <textarea id="ach-1" rows="2" maxlength="500" placeholder="ระบุรายละเอียดผลงานเด่นข้อที่ 1..." class="official-input"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">2. ความคิดริเริ่มสร้างสรรค์ การพัฒนางาน หรือการแก้ไขปัญหาเฉพาะหน้า</label>
+                        <textarea id="ach-2" rows="2" maxlength="500" placeholder="ระบุรายละเอียดผลงานเด่นข้อที่ 2..." class="official-input"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">3. ความประพฤติ วินัย และคุณธรรมจริยธรรมที่เป็นแบบอย่างที่ดี</label>
+                        <textarea id="ach-3" rows="2" maxlength="500" placeholder="ระบุรายละเอียดผลงานเด่นข้อที่ 3..." class="official-input"></textarea>
+                    </div>
+                </div>
+
+                <!-- PART 4: COMMANDER OPINION & CERTIFICATION -->
+                <div class="official-header-bar">ส่วนที่ 4 : ความเห็นและการรับรองของผู้บังคับบัญชาโดยตรง (ผู้ประเมิน)</div>
+                <div class="p-3 sm:p-4 space-y-3 bg-white">
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">ความเห็นของผู้บังคับบัญชา</label>
+                        <textarea id="commander-opinion" rows="2" maxlength="500" placeholder="เช่น เห็นสมควรได้รับการคัดเลือกเป็นกำลังพลดีเด่นประจำเดือน เนื่องจาก..." class="official-input"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">ยศ - ชื่อ - สกุล (ผู้ประเมิน) <span class="text-red-600">*</span></label>
+                            <div class="flex gap-1.5">
+                                <select id="recorder-rank" onchange="syncRecorderFullName()" required class="official-input w-[88px] shrink-0 px-1.5 font-bold" aria-label="ยศผู้ประเมิน">
+                                    <option value="">ยศ</option>
+                                    <option value="พ.อ.">พ.อ.</option>
+                                    <option value="พ.ท.">พ.ท.</option>
+                                    <option value="พ.ต.">พ.ต.</option>
+                                    <option value="ร.อ.">ร.อ.</option>
+                                    <option value="ร.ท.">ร.ท.</option>
+                                    <option value="ร.ต.">ร.ต.</option>
+                                    <option value="จ.ส.อ.">จ.ส.อ.</option>
+                                    <option value="จ.ส.ท.">จ.ส.ท.</option>
+                                    <option value="จ.ส.ต.">จ.ส.ต.</option>
+                                    <option value="ส.อ.">ส.อ.</option>
+                                    <option value="ส.ท.">ส.ท.</option>
+                                    <option value="ส.ต.">ส.ต.</option>
+                                </select>
+                                <input type="text" id="recorder-fullname-only" oninput="syncRecorderFullName()" maxlength="85" required placeholder="ชื่อ - สกุล" class="official-input flex-1">
+                            </div>
+                            <input type="hidden" id="recorder-name" value="">
+                        </div>
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">ตำแหน่งผู้ประเมิน <span class="text-red-600">*</span></label>
+                            <input type="text" id="recorder-position" maxlength="120" required placeholder="เช่น ผบ.ร้อย.ฯ" class="official-input">
+                        </div>
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">วันที่ประเมิน</label>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <select id="eval-day" onchange="syncEvalDateValue()" class="official-input px-2 text-center" aria-label="วันประเมิน">
+                                    <option value="">วัน</option>
+                                </select>
+                                <select id="eval-month" onchange="syncEvalDateValue()" class="official-input px-1.5" aria-label="เดือนประเมิน">
+                                    <option value="">เดือน</option>
+                                </select>
+                                <select id="eval-year" onchange="syncEvalDateValue()" class="official-input px-1.5 text-center" aria-label="ปี พ.ศ. ประเมิน">
+                                    <option value="">ปี พ.ศ.</option>
+                                </select>
+                            </div>
+                            <input type="hidden" id="eval-date" value="">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Action Bar -->
+                <div class="bg-slate-100 border-t-2 border-formblue-900 px-4 py-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 no-print">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="resetFormInputs()" class="px-4 py-3 rounded-xl bg-white border border-slate-400 text-slate-800 font-bold text-sm hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i>ล้างช่องกรอกข้อมูล
+                        </button>
+                        <button type="button" onclick="printCurrentDraftForm()" class="px-4 py-3 rounded-xl bg-white border-2 border-formblue-800 text-formblue-900 font-bold text-sm hover:bg-blue-50 transition">
+                            <i class="fa-solid fa-print mr-1.5"></i>พิมพ์แบบฟอร์ม
+                        </button>
+                    </div>
+                    <button type="submit" id="submit-btn" class="px-6 py-3.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 active:scale-[0.99] text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span id="submit-btn-text">ส่งแบบประเมิน (นายทหารสัญญาบัตร)</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: MONTHLY RESULTS VIEW (ADMIN PROTECTED)                         -->
+        <!-- ===================================================================== -->
+        <section id="view-monthly" class="hidden space-y-4">
+            <div class="bg-white border-2 border-crimson-600 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-xl font-bold text-black flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-amber-500"></i>
+                        <span>ผลคัดเลือกกำลังพลดีเด่นประจำเดือน</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-black/80">คัดเลือกประเภทนายทหารสัญญาบัตร 1 นาย (อันดับ 1) และประเภทนายทหารประทวน 2 นาย (อันดับ 1 และ 2)</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-xs sm:text-sm font-bold text-black shrink-0">เลือกเดือน:</label>
+                    <select id="monthly-month-select" onchange="syncSelectedMonth(this.value)" class="rounded-xl border-2 border-crimson-600 px-3 py-2 text-sm font-bold text-black bg-white">
+                    </select>
+                </div>
+            </div>
+
+            <!-- Winners Cards Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Commissioned Officer Winner (Rank 1) -->
+                <div class="bg-white border-2 border-crimson-600 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="bg-crimson-600 text-white px-4 py-3 font-bold flex items-center justify-between">
+                        <span><i class="fa-solid fa-medal text-amber-300 mr-2"></i>ประเภทนายทหารสัญญาบัตร (1 นาย)</span>
+                        <span class="text-xs bg-white text-crimson-700 px-2.5 py-0.5 rounded-full font-bold">อันดับ 1</span>
+                    </div>
+                    <div id="monthly-officer-list" class="p-4 space-y-3"></div>
+                </div>
+
+                <!-- Non-Commissioned Officer Winners (Rank 1 & Rank 2) -->
+                <div class="bg-white border-2 border-crimson-600 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="bg-crimson-600 text-white px-4 py-3 font-bold flex items-center justify-between">
+                        <span><i class="fa-solid fa-medal text-amber-300 mr-2"></i>ประเภทนายทหารประทวน (2 นาย)</span>
+                        <span class="text-xs bg-white text-crimson-700 px-2.5 py-0.5 rounded-full font-bold">อันดับ 1 และ 2</span>
+                    </div>
+                    <div id="monthly-nco-list" class="p-4 space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: CENTRAL DASHBOARD & TRACKING (ADMIN PROTECTED)                 -->
+        <!-- ===================================================================== -->
+        <section id="view-dashboard" class="hidden space-y-4">
+            <!-- Top Control & Summary Stats -->
+            <div class="bg-white border-2 border-crimson-600 rounded-2xl p-4 sm:p-5 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-crimson-100">
+                    <div>
+                        <h2 class="text-base sm:text-xl font-bold text-black flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-crimson-600"></i>
+                            <span>ติดตามสถานะการส่งและสรุปผลส่วนกลาง (ฝธก./กพ.พัน.ซบร.บ.ทบ.)</span>
+                        </h2>
+                        <p id="saved-summary-timestamp" class="text-xs text-emerald-700 font-bold mt-0.5"></p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="dashboard-month-filter" onchange="syncSelectedMonth(this.value)" class="rounded-xl border-2 border-crimson-300 px-3 py-2 text-xs sm:text-sm font-bold text-black bg-white">
+                        </select>
+                        <button type="button" onclick="loadDemoData()" class="px-3 py-2 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-black border border-crimson-300 text-xs font-bold transition">
+                            <i class="fa-solid fa-wand-magic-sparkles text-crimson-600 mr-1"></i>ข้อมูลตัวอย่าง
+                        </button>
+                        <button type="button" onclick="lockAdminSession()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-black border border-slate-300 text-xs font-bold transition">
+                            <i class="fa-solid fa-lock text-crimson-600 mr-1"></i>ล็อกหน้าจอ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Unit Submission Tracker Grid -->
+                <div class="mt-4">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-sm sm:text-base font-bold text-black">สถานะการส่งแบบประเมินรายหน่วยงานย่อย</h3>
+                        <button type="button" onclick="resetUnitFilter()" class="text-xs font-bold text-crimson-600 underline">แสดงทุกหน่วยงาน</button>
+                    </div>
+                    <div id="unit-status-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ranking & Export Table Card -->
+            <div class="bg-white border-2 border-crimson-600 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-black flex items-center gap-2">
+                            <i class="fa-solid fa-list-ol text-crimson-600"></i>
+                            <span>สรุปรายชื่อและจัดอันดับคะแนนกำลังพลดีเด่น</span>
+                        </h3>
+                        <p class="text-xs text-black/70">เรียงลำดับตามคะแนนสุทธิสูงสุด - ต่ำสุด</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filter-unit" onchange="renderDashboard()" class="rounded-xl border border-crimson-300 px-3 py-2 text-xs sm:text-sm font-bold text-black bg-white">
+                            <option value="ALL">ทุกหน่วยงานย่อย</option>
+                        </select>
+                        <select id="filter-type" onchange="renderDashboard()" class="rounded-xl border border-crimson-300 px-3 py-2 text-xs sm:text-sm font-bold text-black bg-white">
+                            <option value="ALL">ทุกประเภทกำลังพล</option>
+                            <option value="นายทหารสัญญาบัตร">นายทหารสัญญาบัตร</option>
+                            <option value="นายทหารประทวน">นายทหารประทวน</option>
+                        </select>
+                        <button type="button" onclick="saveAndOpenSummaryDoc()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>บันทึกสรุปผล / พิมพ์</span>
+                        </button>
+                        <button type="button" onclick="exportExcelA4()" class="px-3.5 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>Export Excel (A4)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-crimson-200 rounded-xl">
+                    <table class="w-full text-left border-collapse min-w-[680px]">
+                        <thead>
+                            <tr class="bg-crimson-600 text-white text-xs sm:text-sm">
+                                <th class="py-3 px-3 text-center w-14">อันดับ</th>
+                                <th class="py-3 px-3">ยศ - ชื่อ - สกุล / ตำแหน่ง</th>
+                                <th class="py-3 px-3">ประเภท</th>
+                                <th class="py-3 px-3">สังกัดหน่วย</th>
+                                <th class="py-3 px-3 text-center">คะแนนรวม</th>
+                                <th class="py-3 px-3 text-center">จัดการเอกสาร</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ranking-tbody" class="divide-y divide-crimson-100 text-xs sm:text-sm text-black">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: SETTINGS & UNIT MANAGEMENT (ADMIN PROTECTED)                   -->
+        <!-- ===================================================================== -->
+        <section id="view-setup" class="hidden space-y-4">
+            <!-- Sub-units & Passcode Management -->
+            <div class="bg-white border-2 border-crimson-600 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-crimson-100 pb-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-black flex items-center gap-2">
+                            <i class="fa-solid fa-users-gear text-crimson-600"></i>
+                            <span>จัดการรายชื่อหน่วยงานย่อยและกำหนดรหัสผ่าน</span>
+                        </h2>
+                        <p class="text-xs text-black/75">เพิ่ม/ลบหน่วยงานย่อย และตั้งรหัสผ่านเฉพาะของแต่ละหน่วย (รหัสผ่านถูกเข้ารหัส SHA-256 เพื่อความปลอดภัย)</p>
+                    </div>
+                </div>
+
+                <!-- Add New Sub-Unit Form -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-crimson-50 p-3 rounded-xl border border-crimson-200">
+                    <input type="text" id="new-unit-name" maxlength="80" placeholder="ชื่อหน่วยงานย่อย เช่น ร้อย.ซบร.3 พัน.ซบร.บ.ทบ." class="rounded-xl border border-crimson-300 px-3 py-2.5 text-sm font-bold text-black bg-white">
+                    <input type="password" id="new-unit-passcode" maxlength="32" placeholder="ตั้งรหัสผ่านหน่วย (อย่างน้อย 4 ตัว)" class="rounded-xl border border-crimson-300 px-3 py-2.5 text-sm font-bold text-black bg-white">
+                    <button type="button" onclick="addSubUnit()" class="rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm py-2.5 px-4 transition">
+                        <i class="fa-solid fa-plus mr-1.5"></i>เพิ่มหน่วยงานย่อย
+                    </button>
+                </div>
+
+                <!-- Sub-Units List Table -->
+                <div class="overflow-x-auto border border-crimson-200 rounded-xl">
+                    <table class="w-full text-left border-collapse min-w-[520px]">
+                        <thead>
+                            <tr class="bg-crimson-600 text-white text-xs sm:text-sm">
+                                <th class="py-2.5 px-3 w-12 text-center">#</th>
+                                <th class="py-2.5 px-3">ชื่อหน่วยงานย่อย</th>
+                                <th class="py-2.5 px-3 w-52">ตั้งรหัสผ่านใหม่ (เข้ารหัสปลอดภัย)</th>
+                                <th class="py-2.5 px-3 w-28 text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="setup-units-tbody" class="divide-y divide-crimson-100 text-xs sm:text-sm text-black">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Admin Central Passcode & Google Sheets Connection -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Change Central Admin Passcode -->
+                <div class="bg-white border-2 border-crimson-600 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                    <h3 class="text-base font-bold text-black flex items-center gap-2">
+                        <i class="fa-solid fa-key text-crimson-600"></i>
+                        <span>ตั้งรหัสผ่านส่วนกลาง (ฝธก./กพ.ฯ)</span>
+                    </h3>
+                    <p class="text-xs text-black/80">ใช้สำหรับปลดล็อกดูหน้าผลกำลังพลรายเดือน, หน้าติดตามผลส่วนกลาง และหน้าตั้งค่า (รหัสผ่านถูกเข้ารหัส SHA-256 และล็อกอัตโนมัติหากกรอกผิดเกิน 5 ครั้ง)</p>
+                    <div class="flex gap-2">
+                        <input type="password" id="new-admin-passcode" maxlength="32" placeholder="กรอกรหัสผ่านส่วนกลางใหม่ (อย่างน้อย 4 ตัว)" class="flex-1 rounded-xl border-2 border-crimson-200 px-3 py-2.5 text-sm font-bold text-black">
+                        <button type="button" onclick="saveAdminPasscode()" class="px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-sm font-bold">บันทึก</button>
+                    </div>
+                    <div class="pt-3 border-t border-crimson-100">
+                        <button type="button" onclick="confirmClearAllData()" class="w-full py-2.5 rounded-xl bg-white hover:bg-crimson-50 text-crimson-700 border border-crimson-400 text-xs sm:text-sm font-bold">
+                            <i class="fa-solid fa-trash-can mr-1.5"></i>ล้างข้อมูลแบบประเมินทั้งหมดในเครื่อง
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Google Sheets Web App Connection -->
+                <div class="bg-white border-2 border-crimson-600 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                    <h3 class="text-base font-bold text-black flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up text-crimson-600"></i>
+                        <span>เชื่อมต่อฐานข้อมูล Google Sheets (ออนไลน์)</span>
+                    </h3>
+                    <p class="text-xs text-black/80">วางลิงก์ Web App URL (HTTPS เท่านั้น) จาก Google Apps Script เพื่อส่งข้อมูลเข้า Google Sheets อัตโนมัติ</p>
+                    <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border-2 border-crimson-200 px-3 py-2.5 text-xs sm:text-sm text-black">
+                    <div class="flex gap-2">
+                        <button type="button" onclick="saveGasUrl()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">บันทึกการเชื่อมต่อ</button>
+                        <button type="button" onclick="syncFromGoogleSheets()" class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold" title="ดึงข้อมูลล่าสุดจาก Google Sheets">
+                            <i class="fa-solid fa-rotate mr-1"></i>ซิงค์ข้อมูล
+                        </button>
+                        <button type="button" onclick="clearGasUrl()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-black text-xs font-bold">ยกเลิก</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Apps Script API Code Box (Hardened with Server-Side Validation & Formula Sanitization) -->
+            <div class="bg-white border-2 border-crimson-600 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-crimson-100 pb-3">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-black flex items-center gap-2">
+                            <i class="fa-solid fa-code text-crimson-600"></i>
+                            <span>โค้ด API Google Apps Script (ฉบับป้องกันความปลอดภัย)</span>
+                        </h3>
+                        <p class="text-xs text-black/80">คัดลอกโค้ดนี้ไปวางในเมนู <b>ส่วนขยาย (Extensions) &gt; Apps Script</b> ของ Google Sheets แล้วกด Deploy เป็น Web App (สิทธิ์: ทุกคน / Anyone)</p>
+                    </div>
+                    <button type="button" onclick="copyGasScriptCode()" class="px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shrink-0 shadow-sm">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>คัดลอกโค้ด API</span>
+                    </button>
+                </div>
+                <pre id="gas-script-code-box" class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl text-xs font-mono overflow-x-auto max-h-72 leading-relaxed select-all">// Google Apps Script API สำหรับระบบส่งข้อมูลแบบประเมินกำลังพลดีเด่น (ฝธก./กพ.พัน.ซบร.บ.ทบ.)
+// เวอร์ชันเสริมความปลอดภัย: ป้องกัน Formula Injection และตรวจสอบความถูกต้องของข้อมูลฝั่งเซิร์ฟเวอร์
+const SHEET_NAME = 'Responses';
+
+function sanitizeCell(val) {
+  if (val === null || val === undefined) return '';
+  let str = String(val).trim();
+  // ป้องกัน CSV / Excel Formula Injection (=, +, -, @)
+  if (/^[=+\-@]/.test(str)) {
+    str = "'" + str;
+  }
+  return str.substring(0, 1000);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if (!e || !e.postData || !e.postData.contents) {
+      return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Invalid payload' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const data = JSON.parse(e.postData.contents);
+    if (!data.id || !data.unitName || !data.nomineeName || !data.period) {
+      return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Missing required fields' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName(SHEET_NAME);
+    if (!sheet) {
+      sheet = ss.insertSheet(SHEET_NAME);
+      sheet.appendRow([
+        'ID', 'Timestamp', 'ประจำเดือน', 'หน่วยงานย่อย', 'ประเภทกำลังพล',
+        'ยศ-ชื่อ-สกุล', 'ตำแหน่ง', 'สังกัด/ฝ่าย/แผนก', 'วันที่บรรจุ',
+        'ระยะเวลาปฏิบัติงาน', 'ประวัติทางวินัย',
+        'หมวด 1 (30)', 'หมวด 2 (40)', 'หมวด 3 (20)', 'หมวด 4 (10)', 'คะแนนรวม (100)',
+        'คะแนนรายข้อ (10 ข้อ)', 'ผลงานเด่น', 'ความเห็นผู้บังคับบัญชา', 'ผู้ประเมิน', 'ตำแหน่งผู้ประเมิน', 'JSON_RAW'
+      ]);
+      sheet.getRange(1, 1, 1, 22).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff');
+    }
+
+    const c = Array.isArray(data.catTotals) ? data.catTotals : [0, 0, 0, 0];
+    const safeTotal = Math.max(0, Math.min(100, Number(data.totalScore) || 0));
+
+    const rowData = [
+      sanitizeCell(data.id),
+      sanitizeCell(data.timestamp || new Date().toLocaleString('th-TH')),
+      sanitizeCell(data.period),
+      sanitizeCell(data.unitName),
+      sanitizeCell(data.personnelType),
+      sanitizeCell(data.nomineeName),
+      sanitizeCell(data.nomineePosition),
+      sanitizeCell(data.nomineeDept),
+      sanitizeCell(data.appointDate),
+      sanitizeCell(data.serviceDuration),
+      sanitizeCell(data.disciplineHistory),
+      Number(c[0]) || 0, Number(c[1]) || 0, Number(c[2]) || 0, Number(c[3]) || 0,
+      safeTotal,
+      sanitizeCell((data.scores || []).join(', ')),
+      sanitizeCell(data.achievementDesc),
+      sanitizeCell(data.commanderOpinion),
+      sanitizeCell(data.recorderName),
+      sanitizeCell(data.recorderPosition),
+      JSON.stringify(data)
+    ];
+
+    const existingData = sheet.getDataRange().getValues();
+    let updated = false;
+    for (let i = 1; i < existingData.length; i++) {
+      if (String(existingData[i][0]) === String(data.id)) {
+        sheet.getRange(i + 1, 1, 1, rowData.length).setValues([rowData]);
+        updated = true;
+        break;
+      }
+    }
+    if (!updated) {
+      sheet.appendRow(rowData);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ status: 'success', updated: updated }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Server error' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(SHEET_NAME);
+    if (!sheet) {
+      return ContentService.createTextOutput(JSON.stringify({ status: 'success', records: [] }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    const rows = sheet.getDataRange().getValues();
+    const records = [];
+    for (let i = 1; i < rows.length; i++) {
+      const rawJson = rows[i][21];
+      if (rawJson) {
+        try {
+          records.push(JSON.parse(rawJson));
+        } catch (parseErr) {}
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: 'success', records: records }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Server error' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Direct Print & PDF Sheet Overlay (Works reliably on Mobile, iPad, and Laptop) -->
+    <div id="direct-print-area" class="hidden fixed inset-0 z-50 bg-white overflow-y-auto font-sarabun"></div>
+
+    <!-- Mobile & Tablet Sticky Bottom Navigation (White/Red Theme with Deep Yellow Icons) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-crimson-600 z-30 px-1.5 py-1.5 shadow-lg no-print">
+        <div class="grid grid-cols-4 gap-1.5 max-w-xl mx-auto">
+            <button type="button" onclick="switchTab('form')" id="mobile-tab-form" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl bg-crimson-600 text-white border border-crimson-700 shadow-xs font-bold text-[11px]">
+                <i class="fa-solid fa-file-pen text-base mb-0.5 text-amber-400"></i>
+                <span>ประเมิน</span>
+            </button>
+            <button type="button" onclick="requestProtectedTab('monthly')" id="mobile-tab-monthly" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl bg-white text-black border border-crimson-100 font-bold text-[11px]">
+                <i class="fa-solid fa-trophy text-amber-500 text-base mb-0.5"></i>
+                <span>ผลรายเดือน</span>
+            </button>
+            <button type="button" onclick="requestProtectedTab('dashboard')" id="mobile-tab-dashboard" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl bg-white text-black border border-crimson-100 font-bold text-[11px]">
+                <i class="fa-solid fa-chart-pie text-amber-500 text-base mb-0.5"></i>
+                <span>ติดตามผล</span>
+                <span id="mobile-nav-count-badge" class="absolute top-1 right-2.5 px-1.5 text-[10px] rounded-full bg-crimson-100 text-black border border-crimson-300 font-bold">0</span>
+            </button>
+            <button type="button" onclick="requestProtectedTab('setup')" id="mobile-tab-setup" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl bg-white text-black border border-crimson-100 font-bold text-[11px]">
+                <i class="fa-solid fa-gear text-amber-500 text-base mb-0.5"></i>
+                <span>ตั้งค่า</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- MODALS                                                                -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. Individual Official Evaluation Form Preview Modal -->
+    <div id="detail-modal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center p-2 sm:p-4 z-50">
+        <div id="detail-modal-card" class="bg-white rounded-2xl border-2 border-crimson-600 max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-crimson-600 text-white px-4 py-3 flex items-center justify-between gap-2 no-print">
+                <div class="font-bold text-sm sm:text-base flex items-center gap-2 truncate">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <span>แบบประเมินรายบุคคล</span>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button type="button" onclick="printSingleModalForm()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white text-black hover:bg-crimson-50 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-print text-crimson-600"></i>
+                        <span>พิมพ์</span>
+                    </button>
+                    <button type="button" id="modal-download-pdf-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-black text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-pdf text-crimson-700"></i>
+                        <span>โหลด PDF</span>
+                    </button>
+                    <button type="button" id="modal-download-single-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Excel</span>
+                    </button>
+                    <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-xl bg-crimson-800 hover:bg-crimson-900 text-white flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="modal-content" class="p-3 sm:p-5 overflow-y-auto flex-1 bg-slate-50"></div>
+        </div>
+    </div>
+
+    <!-- 2. Official Summary Record Document Modal (แบบบันทึกสรุปผล) -->
+    <div id="summary-doc-modal" onclick="if(event.target===this) closeSummaryDocModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center p-2 sm:p-4 z-50">
+        <div class="bg-white rounded-2xl border-2 border-crimson-600 max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-crimson-600 text-white px-4 py-3 flex items-center justify-between gap-2 no-print">
+                <span class="font-bold text-sm sm:text-base"><i class="fa-solid fa-file-signature mr-2"></i>แบบบันทึกสรุปผลการคัดเลือกกำลังพลดีเด่น</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="printSummaryDocModal()" class="px-3 py-1.5 rounded-xl bg-white text-black font-bold text-xs sm:text-sm">
+                        <i class="fa-solid fa-print text-crimson-600 mr-1"></i>พิมพ์บันทึกสรุปผล
+                    </button>
+                    <button type="button" onclick="exportExcelA4()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm">
+                        <i class="fa-solid fa-file-excel mr-1"></i>โหลด Excel (A4)
+                    </button>
+                    <button type="button" onclick="closeSummaryDocModal()" class="w-8 h-8 rounded-xl bg-crimson-800 text-white font-bold">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="summary-doc-content" class="p-4 sm:p-6 overflow-y-auto flex-1 font-sarabun text-black bg-white"></div>
+        </div>
+    </div>
+
+    <!-- 3. Sub-Unit Submitted History & Edit Modal -->
+    <div id="unit-history-modal" onclick="if(event.target===this) closeUnitHistoryModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center p-3 z-50 no-print">
+        <div class="bg-white rounded-2xl border-2 border-crimson-600 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-crimson-600 text-white px-4 py-3 flex items-center justify-between">
+                <h3 class="font-bold text-sm sm:text-base"><i class="fa-solid fa-folder-open mr-2"></i>รายการแบบประเมินที่ส่งแล้วของหน่วยงาน</h3>
+                <button type="button" onclick="closeUnitHistoryModal()" class="w-8 h-8 rounded-xl bg-crimson-800 text-white font-bold"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="unit-history-body" class="p-4 overflow-y-auto space-y-3 text-black"></div>
+        </div>
+    </div>
+
+    <!-- 4. Admin Passcode Modal (No Passcode Hint on Error + Brute-Force Protection) -->
+    <div id="admin-auth-modal" onclick="if(event.target===this) closeAdminAuthModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center p-4 z-50 no-print">
+        <div class="bg-white rounded-2xl border-2 border-crimson-600 max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="text-center">
+                <div class="w-12 h-12 rounded-2xl bg-crimson-100 text-crimson-600 mx-auto flex items-center justify-center text-xl mb-2">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-black">ยืนยันสิทธิ์ส่วนกลาง (ฝธก./กพ.ฯ)</h3>
+                <p class="text-xs text-black/75 mt-1">กรุณากรอกรหัสผ่านส่วนกลางเพื่อเข้าดูผลและตั้งค่าระบบ</p>
+            </div>
+            <input type="password" id="admin-passcode-input" autocomplete="off" maxlength="32" onkeydown="if(event.key==='Enter') verifyAdminPasscode()" placeholder="กรอกรหัสผ่านส่วนกลาง" class="w-full rounded-xl border-2 border-crimson-300 focus:border-crimson-600 px-3 py-2.5 text-center text-base font-bold text-black">
+            <p id="admin-lockout-msg" class="hidden text-center text-xs font-bold text-crimson-700 bg-crimson-50 border border-crimson-300 rounded-lg py-2 px-2"></p>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeAdminAuthModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-black font-bold text-sm">ยกเลิก</button>
+                <button type="button" id="admin-verify-btn" onclick="verifyAdminPasscode()" class="flex-1 py-2.5 rounded-xl bg-crimson-600 text-white font-bold text-sm">เข้าสู่ระบบ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Confirm Clear Data Modal -->
+    <div id="confirm-clear-modal" onclick="if(event.target===this) closeConfirmClearModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center p-4 z-50 no-print">
+        <div class="bg-white rounded-2xl border-2 border-crimson-600 max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
+            <div class="w-12 h-12 rounded-full bg-crimson-100 text-crimson-600 mx-auto flex items-center justify-center text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-base font-bold text-black">ยืนยันการล้างข้อมูลทั้งหมด?</h3>
+            <p class="text-xs text-black/80">ข้อมูลแบบประเมินที่บันทึกไว้ในเครื่องนี้ทั้งหมดจะถูกลบออกและไม่สามารถกู้คืนได้</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeConfirmClearModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-black font-bold text-sm">ยกเลิก</button>
+                <button type="button" onclick="executeClearAllData()" class="flex-1 py-2.5 rounded-xl bg-crimson-600 text-white font-bold text-sm">ยืนยันลบข้อมูล</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Confirm Delete Single Record Modal (Admin) -->
+    <div id="confirm-delete-record-modal" onclick="if(event.target===this) closeConfirmDeleteRecordModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center p-4 z-50 no-print">
+        <div class="bg-white rounded-2xl border-2 border-crimson-600 max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
+            <div class="w-12 h-12 rounded-full bg-crimson-100 text-crimson-600 mx-auto flex items-center justify-center text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-base font-bold text-black">ยืนยันการลบรายการประเมินนี้?</h3>
+            <p id="delete-record-target-text" class="text-xs text-black/80 font-bold"></p>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeConfirmDeleteRecordModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-black font-bold text-sm">ยกเลิก</button>
+                <button type="button" onclick="executeDeleteSingleRecord()" class="flex-1 py-2.5 rounded-xl bg-crimson-600 text-white font-bold text-sm">ยืนยันลบรายการ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <script>
+        // =========================================================================
+        // 1. SECURITY & CRYPTOGRAPHY HELPERS (SHA-256 HASHING + RATE LIMITING)
+        // =========================================================================
+        const STORAGE_KEY = 'rta_aviation_outstanding_records_v4';
+        const UNITS_KEY = 'rta_aviation_subunits_hashed_v4';
+        const ADMIN_HASH_KEY = 'rta_aviation_admin_hash_v4';
+        const GAS_URL_KEY = 'rta_aviation_gas_url_v4';
+        const SAVED_SUMMARY_KEY = 'rta_aviation_saved_summary_v4';
+        const AUTH_ATTEMPTS_KEY = 'rta_aviation_auth_attempts_v4';
+        const SECURITY_SALT = 'RTA_AVIATION_ZBR_2569_SECURE_SALT_';
+
+        async function computePasscodeHash(rawPasscode) {
+            const text = SECURITY_SALT + String(rawPasscode || '').trim();
+            if (window.crypto && window.crypto.subtle) {
+                const msgUint8 = new TextEncoder().encode(text);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+        }
+
+        const DEFAULT_UNIT_DEFS = [
+            { id: 'U1', name: 'ร้อย.บก.พัน.ซบร.บ.ทบ.', initPass: '1111' },
+            { id: 'U2', name: 'ร้อย.ซบร.1 พัน.ซบร.บ.ทบ.', initPass: '2222' },
+            { id: 'U3', name: 'ร้อย.ซบร.2 พัน.ซบร.บ.ทบ.', initPass: '3333' },
+            { id: 'U4', name: 'ร้อย.สนับสนุนการซ่อมบำรุงฯ', initPass: '4444' },
+            { id: 'U5', name: 'แผนกควบคุมคุณภาพและมาตรฐาน', initPass: '5555' }
+        ];
+
+        async function initializeSecurityStore() {
+            if (!localStorage.getItem(ADMIN_HASH_KEY)) {
+                const defaultAdminHash = await computePasscodeHash('9999');
+                localStorage.setItem(ADMIN_HASH_KEY, defaultAdminHash);
+            }
+
+            const storedUnits = JSON.parse(localStorage.getItem(UNITS_KEY) || 'null');
+            if (!storedUnits || !Array.isArray(storedUnits) || storedUnits.length === 0) {
+                const hashedUnits = [];
+                for (const def of DEFAULT_UNIT_DEFS) {
+                    hashedUnits.push({
+                        id: def.id,
+                        name: def.name,
+                        passHash: await computePasscodeHash(def.initPass)
+                    });
+                }
+                subUnits = hashedUnits;
+                localStorage.setItem(UNITS_KEY, JSON.stringify(subUnits));
+            } else {
+                subUnits = storedUnits;
+            }
+        }
+
+        function getAuthThrottleState() {
+            const state = JSON.parse(sessionStorage.getItem(AUTH_ATTEMPTS_KEY) || '{"count":0,"lockUntil":0}');
+            const now = Date.now();
+            if (state.lockUntil && now < state.lockUntil) {
+                return { locked: true, remainingSec: Math.ceil((state.lockUntil - now) / 1000) };
+            }
+            if (state.lockUntil && now >= state.lockUntil) {
+                sessionStorage.setItem(AUTH_ATTEMPTS_KEY, JSON.stringify({ count: 0, lockUntil: 0 }));
+            }
+            return { locked: false, remainingSec: 0 };
+        }
+
+        function recordFailedAuthAttempt() {
+            const state = JSON.parse(sessionStorage.getItem(AUTH_ATTEMPTS_KEY) || '{"count":0,"lockUntil":0}');
+            state.count = (state.count || 0) + 1;
+            if (state.count >= 5) {
+                state.lockUntil = Date.now() + 60000;
+                state.count = 0;
+            }
+            sessionStorage.setItem(AUTH_ATTEMPTS_KEY, JSON.stringify(state));
+            return getAuthThrottleState();
+        }
+
+        function resetAuthAttempts() {
+            sessionStorage.removeItem(AUTH_ATTEMPTS_KEY);
+        }
+
+        // =========================================================================
+        // 2. STATE & OFFICIAL FORM STRUCTURE
+        // =========================================================================
+        const FORM_STRUCTURE = [
+            {
+                title: 'หมวด 1 : ด้านระเบียบวินัยและการปฏิบัติตน (30 คะแนน)',
+                sumLabel: 'รวมคะแนนหมวด 1 : ด้านระเบียบวินัยและการปฏิบัติตน',
+                maxTotal: 30,
+                items: [
+                    { idx: 0, no: '1.1', text: 'การตรงต่อเวลา การรักษาวินัยอย่างเคร่งครัด และการปฏิบัติตามคำสั่งของผู้บังคับบัญชา', max: 10 },
+                    { idx: 1, no: '1.2', text: 'การแต่งกายถูกต้องตามระเบียบ ความสะอาดเรียบร้อย สง่างาม และบุคลิกภาพทางทหาร', max: 10 },
+                    { idx: 2, no: '1.3', text: 'ความซื่อสัตย์สุจริต การรักษาวินัย ไม่ยุ่งเกี่ยวกับอบายมุขและสารเสพติดทุกชนิด', max: 10 }
+                ]
+            },
+            {
+                title: 'หมวด 2 : ด้านผลการปฏิบัติงาน (40 คะแนน)',
+                sumLabel: 'รวมคะแนนหมวด 2 : ด้านผลการปฏิบัติงาน',
+                maxTotal: 40,
+                items: [
+                    { idx: 3, no: '2.1', text: 'ความสำเร็จและประสิทธิภาพของงานตามหน้าที่ที่ได้รับมอบหมาย (ความถูกต้อง รวดเร็ว ปริมาณงาน)', max: 15 },
+                    { idx: 4, no: '2.2', text: 'ความคิดริเริ่มสร้างสรรค์ การแก้ไขปัญหาเฉพาะหน้า และการพัฒนางานในหน้าที่', max: 15 },
+                    { idx: 5, no: '2.3', text: 'ความทุ่มเท เสียสละ พร้อมปฏิบัติหน้าที่นอกเวลาราชการหรืองานเร่งด่วนพิเศษ', max: 10 }
+                ]
+            },
+            {
+                title: 'หมวด 3 : ด้านคุณธรรม จริยธรรม และภาพลักษณ์ (20 คะแนน)',
+                sumLabel: 'รวมคะแนนหมวด 3 : ด้านคุณธรรม จริยธรรม และภาพลักษณ์',
+                maxTotal: 20,
+                items: [
+                    { idx: 6, no: '3.1', text: 'การมีจิตสาธารณะ การช่วยเหลือเพื่อนร่วมงาน และความร่วมมือในกิจกรรมของหน่วย', max: 10 },
+                    { idx: 7, no: '3.2', text: 'การประพฤติตนเป็นแบบอย่างที่ดี การรักษาวาจา และการเสริมสร้างภาพลักษณ์ที่ดีต่อองค์กร', max: 10 }
+                ]
+            },
+            {
+                title: 'หมวด 4 : ด้านความพร้อมของร่างกายและจิตใจ (10 คะแนน)',
+                sumLabel: 'รวมคะแนนหมวด 4 : ด้านความพร้อมของร่างกายและจิตใจ',
+                maxTotal: 10,
+                items: [
+                    { idx: 8, no: '4.1', text: 'สมรรถภาพร่างกาย ความพร้อมในการปฏิบัติภารกิจทางยุทธวิธีหรือภารกิจภาคสนาม', max: 5 },
+                    { idx: 9, no: '4.2', text: 'สุขภาพจิต ความอดทนต่อแรงกดดัน และทัศนคติที่ดีต่องานและองค์กร', max: 5 }
+                ]
+            }
+        ];
+
+        let records = [];
+        try {
+            const rawRecords = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            records = Array.isArray(rawRecords) ? rawRecords : [];
+        } catch (e) {
+            records = [];
+        }
+
+        let subUnits = [];
+        let currentFormCategory = 'นายทหารสัญญาบัตร';
+        let editingRecordId = null;
+        let pendingDeleteRecordId = null;
+        let currentViewingRecord = null;
+        let isAdminUnlocked = false;
+        let pendingProtectedTab = null;
+        let MONTHS_LIST = [];
+
+        // =========================================================================
+        // 3. AUTO 12-MONTH GENERATOR & DROPDOWN SYNC
+        // =========================================================================
+        const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        const THAI_MONTHS_FULL = [
+            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+        ];
+        const MILITARY_RANKS = ['พ.อ.', 'พ.ท.', 'พ.ต.', 'ร.อ.', 'ร.ท.', 'ร.ต.', 'จ.ส.อ.', 'จ.ส.ท.', 'จ.ส.ต.', 'ส.อ.', 'ส.ท.', 'ส.ต.'];
+
+        function syncNomineeFullName() {
+            const rank = document.getElementById('nominee-rank')?.value || '';
+            const nameOnly = (document.getElementById('nominee-fullname-only')?.value || '').trim();
+            const hidden = document.getElementById('nominee-name');
+            if (hidden) hidden.value = rank && nameOnly ? `${rank} ${nameOnly}` : nameOnly;
+        }
+
+        function syncRecorderFullName() {
+            const rank = document.getElementById('recorder-rank')?.value || '';
+            const nameOnly = (document.getElementById('recorder-fullname-only')?.value || '').trim();
+            const hidden = document.getElementById('recorder-name');
+            if (hidden) hidden.value = rank && nameOnly ? `${rank} ${nameOnly}` : nameOnly;
+        }
+
+        function setRankAndNameFields(prefix, combinedStr) {
+            const rankEl = document.getElementById(`${prefix}-rank`);
+            const nameEl = document.getElementById(`${prefix}-fullname-only`);
+            const hiddenEl = document.getElementById(`${prefix}-name`);
+            if (!rankEl || !nameEl || !hiddenEl) return;
+
+            const trimmed = String(combinedStr || '').trim();
+            if (!trimmed) {
+                rankEl.value = '';
+                nameEl.value = '';
+                hiddenEl.value = '';
+                return;
+            }
+            const matchedRank = MILITARY_RANKS.find(r => trimmed.startsWith(r + ' ') || trimmed === r);
+            if (matchedRank) {
+                rankEl.value = matchedRank;
+                nameEl.value = trimmed.slice(matchedRank.length).trim();
+            } else {
+                rankEl.value = '';
+                nameEl.value = trimmed;
+            }
+            hiddenEl.value = trimmed;
+        }
+
+        function populateThaiDateSelectors() {
+            const currentBeYear = new Date().getFullYear() + 543;
+            const dayOptions = `<option value="">วัน</option>` + Array.from({ length: 31 }, (_, i) => {
+                const d = String(i + 1).padStart(2, '0');
+                return `<option value="${d}">${i + 1}</option>`;
+            }).join('');
+
+            const monthOptions = `<option value="">เดือน</option>` + THAI_MONTHS_SHORT.map((m, idx) => {
+                const mVal = String(idx + 1).padStart(2, '0');
+                return `<option value="${mVal}">${m}</option>`;
+            }).join('');
+
+            let appointYearsHtml = `<option value="">ปี พ.ศ.</option>`;
+            for (let y = 2500; y <= currentBeYear; y++) {
+                appointYearsHtml += `<option value="${y}">${y}</option>`;
+            }
+
+            let evalYearsHtml = `<option value="">ปี พ.ศ.</option>`;
+            for (let y = currentBeYear + 1; y >= currentBeYear - 2; y--) {
+                evalYearsHtml += `<option value="${y}">${y}</option>`;
+            }
+
+            const aDay = document.getElementById('appoint-day');
+            const aMonth = document.getElementById('appoint-month');
+            const aYear = document.getElementById('appoint-year');
+            if (aDay) aDay.innerHTML = dayOptions;
+            if (aMonth) aMonth.innerHTML = monthOptions;
+            if (aYear) aYear.innerHTML = appointYearsHtml;
+
+            const eDay = document.getElementById('eval-day');
+            const eMonth = document.getElementById('eval-month');
+            const eYear = document.getElementById('eval-year');
+            if (eDay) eDay.innerHTML = dayOptions;
+            if (eMonth) eMonth.innerHTML = monthOptions;
+            if (eYear) eYear.innerHTML = evalYearsHtml;
+        }
+
+        function syncAppointDateValue() {
+            const d = document.getElementById('appoint-day')?.value || '';
+            const m = document.getElementById('appoint-month')?.value || '';
+            const y = document.getElementById('appoint-year')?.value || '';
+            const hidden = document.getElementById('appoint-date');
+            if (!hidden) return;
+            if (d && m && y) {
+                const mIdx = parseInt(m, 10) - 1;
+                hidden.value = `${parseInt(d, 10)} ${THAI_MONTHS_SHORT[mIdx] || m} ${y}`;
+            } else {
+                hidden.value = '';
+            }
+        }
+
+        function syncEvalDateValue() {
+            const d = document.getElementById('eval-day')?.value || '';
+            const m = document.getElementById('eval-month')?.value || '';
+            const y = document.getElementById('eval-year')?.value || '';
+            const hidden = document.getElementById('eval-date');
+            if (!hidden) return;
+            if (d && m && y) {
+                const mIdx = parseInt(m, 10) - 1;
+                hidden.value = `${parseInt(d, 10)} ${THAI_MONTHS_SHORT[mIdx] || m} ${y}`;
+            } else {
+                hidden.value = '';
+            }
+        }
+
+        function setThaiDateSelectorsFromValue(prefix, dateStr) {
+            const dayEl = document.getElementById(`${prefix}-day`);
+            const monthEl = document.getElementById(`${prefix}-month`);
+            const yearEl = document.getElementById(`${prefix}-year`);
+            const hiddenEl = document.getElementById(`${prefix}-date`);
+            if (!dayEl || !monthEl || !yearEl || !hiddenEl) return;
+
+            if (!dateStr) {
+                dayEl.value = '';
+                monthEl.value = '';
+                yearEl.value = '';
+                hiddenEl.value = '';
+                return;
+            }
+
+            // Support ISO format YYYY-MM-DD (legacy records)
+            const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+            if (isoMatch) {
+                const beYear = String(parseInt(isoMatch[1], 10) + 543);
+                dayEl.value = isoMatch[3];
+                monthEl.value = isoMatch[2];
+                yearEl.value = beYear;
+                if (prefix === 'appoint') syncAppointDateValue();
+                else syncEvalDateValue();
+                return;
+            }
+
+            // Support Thai formatted string e.g. "10 ธ.ค. 2569"
+            const parts = dateStr.trim().split(/\s+/);
+            if (parts.length === 3) {
+                const dVal = String(parseInt(parts[0], 10)).padStart(2, '0');
+                const mIdx = THAI_MONTHS_SHORT.indexOf(parts[1]);
+                const mVal = mIdx !== -1 ? String(mIdx + 1).padStart(2, '0') : '';
+                dayEl.value = dVal;
+                monthEl.value = mVal;
+                yearEl.value = parts[2];
+                hiddenEl.value = dateStr.trim();
+            } else {
+                hiddenEl.value = dateStr;
+            }
+        }
+
+        function generateNext12Months() {
+            const thaiMonths = [
+                'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+            ];
+            const now = new Date();
+            const list = [];
+            for (let i = 0; i < 12; i++) {
+                const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+                const mName = thaiMonths[d.getMonth()];
+                const beYear = d.getFullYear() + 543;
+                list.push(`${mName} พ.ศ. ${beYear}`);
+            }
+            return list;
+        }
+
+        function populateMonthDropdowns() {
+            MONTHS_LIST = generateNext12Months();
+            const ids = ['form-period', 'monthly-month-select', 'dashboard-month-filter'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prevVal = el.value;
+                el.innerHTML = MONTHS_LIST.map(m => `<option value="${m}">${m}</option>`).join('');
+                if (prevVal && MONTHS_LIST.includes(prevVal)) {
+                    el.value = prevVal;
+                } else {
+                    el.value = MONTHS_LIST[0];
+                }
+            });
+            syncOfficialHeaderMeta();
+        }
+
+        function syncSelectedMonth(val) {
+            ['form-period', 'monthly-month-select', 'dashboard-month-filter'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.value !== val) el.value = val;
+            });
+            syncOfficialHeaderMeta();
+            renderMonthlyView();
+            renderDashboard();
+        }
+
+        // =========================================================================
+        // 4. TAB NAVIGATION & SECURE ADMIN AUTHENTICATION
+        // =========================================================================
+        function switchTab(tabName) {
+            if ((tabName === 'monthly' || tabName === 'dashboard' || tabName === 'setup') && !isAdminUnlocked) {
+                requestProtectedTab(tabName);
+                return;
+            }
+
+            const views = ['form', 'monthly', 'dashboard', 'setup'];
+            views.forEach(v => {
+                const section = document.getElementById(`view-${v}`);
+                if (section) section.classList.toggle('hidden', v !== tabName);
+
+                const btn = document.getElementById(`tab-btn-${v}`);
+                if (btn) {
+                    if (v === tabName) {
+                        btn.className = 'nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-crimson-600 text-white shadow-sm';
+                    } else {
+                        btn.className = 'nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-black hover:bg-white';
+                    }
+                }
+
+                const mBtn = document.getElementById(`mobile-tab-${v}`);
+                if (mBtn) {
+                    const icon = mBtn.querySelector('i');
+                    if (v === tabName) {
+                        mBtn.className = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl bg-crimson-600 text-white border border-crimson-700 shadow-xs font-bold text-[11px]';
+                        if (icon) {
+                            icon.classList.remove('text-amber-500');
+                            icon.classList.add('text-amber-400');
+                        }
+                    } else {
+                        mBtn.className = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl bg-white text-black border border-crimson-100 font-bold text-[11px]';
+                        if (icon) {
+                            icon.classList.remove('text-amber-400');
+                            icon.classList.add('text-amber-500');
+                        }
+                    }
+                }
+            });
+
+            if (tabName === 'monthly') renderMonthlyView();
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'setup') renderSetupUnitsTable();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function requestProtectedTab(tabName) {
+            if (isAdminUnlocked) {
+                switchTab(tabName);
+                return;
+            }
+            pendingProtectedTab = tabName;
+            const input = document.getElementById('admin-passcode-input');
+            input.value = '';
+            updateLockoutBannerUI();
+            const modal = document.getElementById('admin-auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeAdminAuthModal() {
+            const modal = document.getElementById('admin-auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingProtectedTab = null;
+        }
+
+        function updateLockoutBannerUI() {
+            const throttle = getAuthThrottleState();
+            const msgEl = document.getElementById('admin-lockout-msg');
+            const verifyBtn = document.getElementById('admin-verify-btn');
+            if (!msgEl || !verifyBtn) return;
+
+            if (throttle.locked) {
+                msgEl.textContent = `กรอกรหัสผิดเกินกำหนด ระบบล็อกชั่วคราว ${throttle.remainingSec} วินาที`;
+                msgEl.classList.remove('hidden');
+                verifyBtn.disabled = true;
+                verifyBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                msgEl.classList.add('hidden');
+                verifyBtn.disabled = false;
+                verifyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        async function verifyAdminPasscode() {
+            const throttle = getAuthThrottleState();
+            if (throttle.locked) {
+                updateLockoutBannerUI();
+                showToast(`กรุณารอ ${throttle.remainingSec} วินาที ก่อนลองใหม่อีกครั้ง`, 'error');
+                return;
+            }
+
+            const inputEl = document.getElementById('admin-passcode-input');
+            const entered = inputEl.value.trim();
+            if (!entered) {
+                showToast('กรุณากรอกรหัสผ่านส่วนกลาง', 'error');
+                return;
+            }
+
+            const enteredHash = await computePasscodeHash(entered);
+            const storedHash = localStorage.getItem(ADMIN_HASH_KEY);
+
+            if (enteredHash === storedHash) {
+                resetAuthAttempts();
+                isAdminUnlocked = true;
+                inputEl.value = '';
+                ['monthly', 'dashboard', 'setup'].forEach(t => {
+                    const icon = document.getElementById(`lock-icon-${t}`);
+                    if (icon) icon.className = 'fa-solid fa-lock-open text-xs text-emerald-600';
+                });
+                const target = pendingProtectedTab || 'dashboard';
+                closeAdminAuthModal();
+                switchTab(target);
+                showToast('ยืนยันสิทธิ์ส่วนกลางสำเร็จ', 'success');
+            } else {
+                inputEl.value = '';
+                const newThrottle = recordFailedAuthAttempt();
+                updateLockoutBannerUI();
+                if (newThrottle.locked) {
+                    showToast(`กรอกรหัสผ่านผิดหลายครั้ง ระบบระงับการเข้าสู่ระบบชั่วคราว ${newThrottle.remainingSec} วินาที`, 'error');
+                } else {
+                    showToast('รหัสผ่านส่วนกลางไม่ถูกต้อง', 'error');
+                }
+            }
+        }
+
+        function lockAdminSession() {
+            isAdminUnlocked = false;
+            ['monthly', 'dashboard', 'setup'].forEach(t => {
+                const icon = document.getElementById(`lock-icon-${t}`);
+                if (icon) icon.className = 'fa-solid fa-lock text-xs text-crimson-600';
+            });
+            switchTab('form');
+            showToast('ล็อกหน้าจอส่วนกลางเรียบร้อยแล้ว', 'info');
+        }
+
+        async function saveAdminPasscode() {
+            if (!isAdminUnlocked) return;
+            const inputEl = document.getElementById('new-admin-passcode');
+            const val = inputEl.value.trim();
+            if (val.length < 4) {
+                showToast('กรุณาตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร', 'error');
+                return;
+            }
+            const newHash = await computePasscodeHash(val);
+            localStorage.setItem(ADMIN_HASH_KEY, newHash);
+            inputEl.value = '';
+            showToast('บันทึกรหัสผ่านส่วนกลางใหม่เรียบร้อยแล้ว (เข้ารหัสปลอดภัย)', 'success');
+        }
+
+        // =========================================================================
+        // 5. SUB-UNIT DROPDOWN & SETTINGS MANAGEMENT
+        // =========================================================================
+        function renderUnitSelectDropdown() {
+            const unitSelect = document.getElementById('unit-select');
+            const filterUnit = document.getElementById('filter-unit');
+            if (unitSelect) {
+                const prev = unitSelect.value;
+                unitSelect.innerHTML = `<option value="" disabled selected>เลือกหน่วย</option>` +
+                    subUnits.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
+                if (prev && subUnits.some(u => u.name === prev)) {
+                    unitSelect.value = prev;
+                } else {
+                    unitSelect.value = '';
+                }
+            }
+            if (filterUnit) {
+                const prevF = filterUnit.value;
+                filterUnit.innerHTML = `<option value="ALL">ทุกหน่วยงานย่อย</option>` +
+                    subUnits.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
+                if (prevF) filterUnit.value = prevF;
+            }
+            syncOfficialHeaderMeta();
+        }
+
+        function syncOfficialHeaderMeta() {
+            const period = document.getElementById('form-period')?.value || '-';
+            const unit = document.getElementById('unit-select')?.value || '-';
+            const pEl = document.getElementById('paper-period-text');
+            const uEl = document.getElementById('paper-unit-text');
+            if (pEl) pEl.textContent = period;
+            if (uEl) uEl.textContent = unit || '-';
+            renderSubUnitLiveStatus();
+        }
+
+        function renderSubUnitLiveStatus() {
+            const container = document.getElementById('subunit-live-status-box');
+            if (!container) return;
+
+            const period = document.getElementById('form-period')?.value || MONTHS_LIST[0];
+            const unitName = document.getElementById('unit-select')?.value || '';
+
+            if (!unitName) {
+                container.innerHTML = `
+                    <div class="p-3 rounded-xl border border-dashed border-crimson-300 bg-crimson-50/30 text-center text-xs sm:text-sm font-bold text-black/70">
+                        <i class="fa-solid fa-hand-pointer text-crimson-600 mr-1.5"></i>กรุณาเลือก <span class="text-crimson-700">สังกัดหน่วยงานย่อย</span> ด้านบนเพื่อตรวจสอบสถานะการส่งแบบประเมิน
+                    </div>
+                `;
+                return;
+            }
+
+            const unitMonthRecs = records.filter(r => r.period === period && r.unitName === unitName);
+            const officerRec = unitMonthRecs.find(r => r.personnelType === 'นายทหารสัญญาบัตร');
+            const ncoRec = unitMonthRecs.find(r => r.personnelType === 'นายทหารประทวน');
+
+            container.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                    <span class="text-xs sm:text-sm font-bold text-black flex items-center gap-1.5">
+                        <i class="fa-solid fa-clipboard-check text-crimson-600"></i>
+                        <span>สถานะการส่งข้อมูลของ <span class="text-crimson-700 underline">${escapeHtml(unitName)}</span> (${escapeHtml(period)})</span>
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="p-2.5 rounded-xl border ${officerRec ? 'border-emerald-500 bg-emerald-50/60' : 'border-crimson-200 bg-crimson-50/40'} flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full ${officerRec ? 'bg-emerald-600' : 'bg-crimson-600'} shrink-0"></span>
+                                <span class="text-xs font-bold text-black">น.สัญญาบัตร:</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${officerRec ? 'bg-emerald-600 text-white' : 'bg-crimson-100 text-crimson-800'}">
+                                    ${officerRec ? 'ส่งแล้ว' : 'ยังไม่ส่ง'}
+                                </span>
+                            </div>
+                            ${officerRec ? `<p class="text-[11px] text-black/80 font-semibold truncate mt-1">${escapeHtml(officerRec.nomineeName)} (${officerRec.totalScore} คะแนน)</p>` : `<p class="text-[11px] text-black/60 mt-1">ยังไม่มีข้อมูลการส่งในเดือนนี้</p>`}
+                        </div>
+                        ${officerRec ? `<button type="button" onclick="openUnitHistoryModal()" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-500 text-black text-[11px] font-bold hover:bg-emerald-100 shrink-0">แก้ไข</button>` : ''}
+                    </div>
+
+                    <div class="p-2.5 rounded-xl border ${ncoRec ? 'border-emerald-500 bg-emerald-50/60' : 'border-crimson-200 bg-crimson-50/40'} flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full ${ncoRec ? 'bg-emerald-600' : 'bg-crimson-600'} shrink-0"></span>
+                                <span class="text-xs font-bold text-black">น.ประทวน:</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${ncoRec ? 'bg-emerald-600 text-white' : 'bg-crimson-100 text-crimson-800'}">
+                                    ${ncoRec ? 'ส่งแล้ว' : 'ยังไม่ส่ง'}
+                                </span>
+                            </div>
+                            ${ncoRec ? `<p class="text-[11px] text-black/80 font-semibold truncate mt-1">${escapeHtml(ncoRec.nomineeName)} (${ncoRec.totalScore} คะแนน)</p>` : `<p class="text-[11px] text-black/60 mt-1">ยังไม่มีข้อมูลการส่งในเดือนนี้</p>`}
+                        </div>
+                        ${ncoRec ? `<button type="button" onclick="openUnitHistoryModal()" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-500 text-black text-[11px] font-bold hover:bg-emerald-100 shrink-0">แก้ไข</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSetupUnitsTable() {
+            const tbody = document.getElementById('setup-units-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = subUnits.map((u, idx) => `
+                <tr>
+                    <td class="py-2.5 px-3 text-center font-bold">${idx + 1}</td>
+                    <td class="py-2.5 px-3 font-bold">${escapeHtml(u.name)}</td>
+                    <td class="py-2.5 px-3">
+                        <div class="flex items-center gap-1.5">
+                            <input type="password" id="unit-new-pass-${u.id}" maxlength="32" placeholder="ตั้งรหัสผ่านใหม่..." class="w-full rounded-lg border border-crimson-300 px-2.5 py-1 text-xs font-bold text-black">
+                            <button type="button" onclick="updateSubUnitPasscode('${u.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">
+                                บันทึก
+                            </button>
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-3 text-center">
+                        <button type="button" onclick="deleteSubUnit('${u.id}')" class="px-2.5 py-1 rounded-lg bg-crimson-50 hover:bg-crimson-600 text-crimson-700 hover:text-white text-xs font-bold border border-crimson-300 transition">
+                            ลบหน่วย
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function addSubUnit() {
+            if (!isAdminUnlocked) return;
+            const nameInput = document.getElementById('new-unit-name');
+            const passInput = document.getElementById('new-unit-passcode');
+            const name = sanitizeUserText(nameInput.value, 80);
+            const passcode = passInput.value.trim();
+            if (!name || passcode.length < 4) {
+                showToast('กรุณากรอกชื่อหน่วยงานและตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร', 'error');
+                return;
+            }
+            if (subUnits.some(u => u.name === name)) {
+                showToast('มีชื่อหน่วยงานนี้อยู่ในระบบแล้ว', 'error');
+                return;
+            }
+            const passHash = await computePasscodeHash(passcode);
+            subUnits.push({ id: 'U-' + Date.now(), name, passHash });
+            localStorage.setItem(UNITS_KEY, JSON.stringify(subUnits));
+            nameInput.value = '';
+            passInput.value = '';
+            renderUnitSelectDropdown();
+            renderSetupUnitsTable();
+            showToast(`เพิ่มหน่วยงาน "${name}" เรียบร้อยแล้ว`, 'success');
+        }
+
+        async function updateSubUnitPasscode(unitId) {
+            if (!isAdminUnlocked) return;
+            const unit = subUnits.find(u => u.id === unitId);
+            const inputEl = document.getElementById(`unit-new-pass-${unitId}`);
+            if (!unit || !inputEl) return;
+            const newPass = inputEl.value.trim();
+            if (newPass.length < 4) {
+                showToast('กรุณาตั้งรหัสผ่านใหม่อย่างน้อย 4 ตัวอักษร', 'error');
+                return;
+            }
+            unit.passHash = await computePasscodeHash(newPass);
+            localStorage.setItem(UNITS_KEY, JSON.stringify(subUnits));
+            inputEl.value = '';
+            showToast(`อัปเดตรหัสผ่านของ "${unit.name}" เรียบร้อยแล้ว`, 'success');
+        }
+
+        function deleteSubUnit(unitId) {
+            if (!isAdminUnlocked) return;
+            if (subUnits.length <= 1) {
+                showToast('ต้องมีหน่วยงานย่อยอย่างน้อย 1 หน่วย', 'error');
+                return;
+            }
+            subUnits = subUnits.filter(u => u.id !== unitId);
+            localStorage.setItem(UNITS_KEY, JSON.stringify(subUnits));
+            renderUnitSelectDropdown();
+            renderSetupUnitsTable();
+            showToast('ลบหน่วยงานย่อยเรียบร้อยแล้ว', 'info');
+        }
+
+        // =========================================================================
+        // 6. OFFICIAL FORM RENDERING, SCORING & VALIDATED SUBMISSION
+        // =========================================================================
+        function selectFormCategory(category) {
+            currentFormCategory = category;
+            const btnOfficer = document.getElementById('btn-form-officer');
+            const btnNco = document.getElementById('btn-form-nco');
+            const paperTitle = document.getElementById('paper-category-title');
+            const submitBtnText = document.getElementById('submit-btn-text');
+
+            if (category === 'นายทหารสัญญาบัตร') {
+                btnOfficer.className = 'p-3.5 rounded-xl border-2 border-crimson-600 bg-crimson-600 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-sm transition active:scale-[0.99]';
+                btnOfficer.querySelector('i').className = 'fa-solid fa-file-pen text-lg text-white';
+                btnNco.className = 'p-3.5 rounded-xl border-2 border-crimson-200 bg-white text-black hover:border-crimson-600 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition active:scale-[0.99]';
+                btnNco.querySelector('i').className = 'fa-solid fa-file-pen text-lg text-crimson-600';
+            } else {
+                btnNco.className = 'p-3.5 rounded-xl border-2 border-crimson-600 bg-crimson-600 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-sm transition active:scale-[0.99]';
+                btnNco.querySelector('i').className = 'fa-solid fa-file-pen text-lg text-white';
+                btnOfficer.className = 'p-3.5 rounded-xl border-2 border-crimson-200 bg-white text-black hover:border-crimson-600 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition active:scale-[0.99]';
+                btnOfficer.querySelector('i').className = 'fa-solid fa-file-pen text-lg text-crimson-600';
+            }
+
+            if (paperTitle) paperTitle.textContent = category;
+            if (submitBtnText) {
+                submitBtnText.textContent = editingRecordId
+                    ? `บันทึกการแก้ไขข้อมูล (${category})`
+                    : `ส่งแบบประเมิน (${category})`;
+            }
+        }
+
+        function renderOfficialCriteriaTable() {
+            const tbody = document.getElementById('criteria-tbody');
+            if (!tbody) return;
+            let html = '';
+
+            FORM_STRUCTURE.forEach((cat, cIdx) => {
+                html += `
+                    <tr class="bg-formblue-100 font-bold text-slate-900">
+                        <td colspan="5" class="py-2 px-2.5">${cat.title}</td>
+                    </tr>
+                `;
+                cat.items.forEach(q => {
+                    html += `
+                        <tr class="bg-white hover:bg-slate-50">
+                            <td class="text-center font-semibold">${q.no}</td>
+                            <td class="leading-snug">${q.text}</td>
+                            <td class="text-center font-bold text-slate-700">${q.max}</td>
+                            <td class="text-center">
+                                <div class="inline-flex items-center justify-center gap-1">
+                                    <button type="button" onclick="stepScore(${q.idx}, -1, ${q.max})" class="score-stepper-btn bg-slate-200 hover:bg-slate-300 text-slate-900" aria-label="ลดคะแนน">−</button>
+                                    <input type="number" id="score-input-${q.idx}" min="0" max="${q.max}" value="0" oninput="onScoreManualInput(${q.idx}, ${q.max})" class="score-number-box">
+                                    <button type="button" onclick="stepScore(${q.idx}, 1, ${q.max})" class="score-stepper-btn bg-formblue-800 hover:bg-formblue-900 text-white" aria-label="เพิ่มคะแนน">+</button>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="text" id="remark-input-${q.idx}" maxlength="200" placeholder="ระบุหลักฐาน/หมายเหตุ..." class="official-input text-xs py-1.5 px-2">
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += `
+                    <tr class="bg-slate-100 font-bold text-slate-900">
+                        <td colspan="2" class="text-center py-2">${cat.sumLabel}</td>
+                        <td class="text-center py-2">${cat.maxTotal}</td>
+                        <td class="text-center py-2 text-formblue-900 text-base" id="cat-sum-${cIdx}">0</td>
+                        <td></td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        function stepScore(idx, delta, maxVal) {
+            const input = document.getElementById(`score-input-${idx}`);
+            if (!input) return;
+            let current = parseInt(input.value, 10);
+            if (isNaN(current)) current = 0;
+
+            if (current === 0 && delta > 0 && !input.dataset.touched) {
+                current = maxVal;
+            } else {
+                current = Math.max(0, Math.min(maxVal, current + delta));
+            }
+            input.dataset.touched = '1';
+            input.value = current;
+            recalculateAllScores();
+        }
+
+        function onScoreManualInput(idx, maxVal) {
+            const input = document.getElementById(`score-input-${idx}`);
+            if (!input) return;
+            input.dataset.touched = '1';
+            let val = parseInt(input.value, 10);
+            if (isNaN(val)) val = 0;
+            if (val < 0) val = 0;
+            if (val > maxVal) val = maxVal;
+            input.value = val;
+            recalculateAllScores();
+        }
+
+        function recalculateAllScores() {
+            let grandTotal = 0;
+            FORM_STRUCTURE.forEach((cat, cIdx) => {
+                let catSum = 0;
+                cat.items.forEach(q => {
+                    const el = document.getElementById(`score-input-${q.idx}`);
+                    const v = el ? (parseInt(el.value, 10) || 0) : 0;
+                    catSum += v;
+                });
+                const catCell = document.getElementById(`cat-sum-${cIdx}`);
+                if (catCell) catCell.textContent = catSum;
+                grandTotal += catSum;
+            });
+
+            const totalCell = document.getElementById('total-score-cell');
+            if (totalCell) totalCell.textContent = grandTotal;
+
+            const gradeCell = document.getElementById('grade-label-cell');
+            if (gradeCell) {
+                let label = 'ต้องปรับปรุง';
+                let cls = 'bg-red-100 text-red-700';
+                if (grandTotal >= 90) { label = 'ดีเยี่ยม'; cls = 'bg-emerald-100 text-emerald-800'; }
+                else if (grandTotal >= 80) { label = 'ดีมาก'; cls = 'bg-blue-100 text-blue-800'; }
+                else if (grandTotal >= 70) { label = 'ดี'; cls = 'bg-sky-100 text-sky-800'; }
+                else if (grandTotal >= 60) { label = 'ปานกลาง'; cls = 'bg-amber-100 text-amber-800'; }
+                gradeCell.innerHTML = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${cls}">${label}</span>`;
+            }
+        }
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            const throttle = getAuthThrottleState();
+            if (throttle.locked) {
+                showToast(`กรุณารอ ${throttle.remainingSec} วินาที ก่อนทำรายการอีกครั้ง`, 'error');
+                return;
+            }
+
+            const unitName = document.getElementById('unit-select').value;
+            if (!unitName) {
+                showToast('กรุณาเลือกสังกัดหน่วยงานย่อยก่อนส่งแบบประเมิน', 'error');
+                document.getElementById('unit-select').focus();
+                return;
+            }
+            const enteredPass = document.getElementById('unit-passcode').value.trim();
+            const unitObj = subUnits.find(u => u.name === unitName);
+
+            const enteredHash = await computePasscodeHash(enteredPass);
+            if (!unitObj || enteredHash !== unitObj.passHash) {
+                recordFailedAuthAttempt();
+                document.getElementById('unit-passcode').value = '';
+                showToast('รหัสยืนยันตัวตนของหน่วยงานไม่ถูกต้อง', 'error');
+                document.getElementById('unit-passcode').focus();
+                return;
+            }
+
+            resetAuthAttempts();
+
+            const maxItems = [10, 10, 10, 15, 15, 10, 10, 10, 5, 5];
+            const scores = [];
+            const remarks = [];
+            for (let i = 0; i < 10; i++) {
+                const rawScore = parseInt(document.getElementById(`score-input-${i}`)?.value, 10) || 0;
+                const clampedScore = Math.max(0, Math.min(maxItems[i], rawScore));
+                scores.push(clampedScore);
+                remarks.push(sanitizeUserText(document.getElementById(`remark-input-${i}`)?.value, 200));
+            }
+
+            const catTotals = [
+                scores[0] + scores[1] + scores[2],
+                scores[3] + scores[4] + scores[5],
+                scores[6] + scores[7],
+                scores[8] + scores[9]
+            ];
+            const totalScore = catTotals.reduce((a, b) => a + b, 0);
+
+            const ach1 = sanitizeUserText(document.getElementById('ach-1').value, 500);
+            const ach2 = sanitizeUserText(document.getElementById('ach-2').value, 500);
+            const ach3 = sanitizeUserText(document.getElementById('ach-3').value, 500);
+            const achievementDesc = [
+                ach1 ? `1. ${ach1}` : '',
+                ach2 ? `2. ${ach2}` : '',
+                ach3 ? `3. ${ach3}` : ''
+            ].filter(Boolean).join('\n');
+
+            const recordPayload = {
+                id: editingRecordId || ('REC-' + Date.now()),
+                timestamp: new Date().toLocaleString('th-TH'),
+                period: sanitizeUserText(document.getElementById('form-period').value, 50),
+                unitName: sanitizeUserText(unitName, 100),
+                nomineeName: sanitizeUserText(document.getElementById('nominee-name').value, 100),
+                nomineePosition: sanitizeUserText(document.getElementById('nominee-position').value, 120),
+                nomineeDept: sanitizeUserText(document.getElementById('nominee-dept').value, 120),
+                appointDate: sanitizeUserText(document.getElementById('appoint-date').value, 20),
+                personnelType: currentFormCategory,
+                serviceDuration: document.querySelector('input[name="serviceDuration"]:checked')?.value === 'ไม่ครบ' ? 'ไม่ครบ' : 'ครบ 6 เดือนขึ้นไป',
+                disciplineHistory: document.querySelector('input[name="disciplineHistory"]:checked')?.value === 'เคยถูกลงทัณฑ์' ? 'เคยถูกลงทัณฑ์' : 'ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน',
+                scores,
+                remarks,
+                catTotals,
+                totalScore,
+                ach1,
+                ach2,
+                ach3,
+                achievementDesc,
+                commanderOpinion: sanitizeUserText(document.getElementById('commander-opinion').value, 500),
+                recorderName: sanitizeUserText(document.getElementById('recorder-name').value, 100),
+                recorderPosition: sanitizeUserText(document.getElementById('recorder-position').value, 120),
+                evalDate: sanitizeUserText(document.getElementById('eval-date').value, 20)
+            };
+
+            if (editingRecordId) {
+                const idx = records.findIndex(r => r.id === editingRecordId);
+                if (idx !== -1) records[idx] = recordPayload;
+                showToast(`อัปเดตแก้ไขข้อมูลของ "${recordPayload.nomineeName}" เรียบร้อยแล้ว`, 'success');
+            } else {
+                records.unshift(recordPayload);
+                showToast(`ส่งแบบประเมินของ "${recordPayload.nomineeName}" เรียบร้อยแล้ว (${totalScore} คะแนน)`, 'success');
+            }
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            sendToGoogleSheetsIfConfigured(recordPayload);
+
+            cancelEditMode(false);
+            resetFormInputs();
+            updateNavBadge();
+            renderSubUnitLiveStatus();
+        }
+
+        function sendToGoogleSheetsIfConfigured(payload) {
+            const gasUrl = localStorage.getItem(GAS_URL_KEY);
+            if (!gasUrl || !gasUrl.startsWith('https://')) return;
+            fetch(gasUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).catch(err => console.warn('Google Sheets sync warning:', err));
+        }
+
+        function resetFormInputs() {
+            setRankAndNameFields('nominee', '');
+            document.getElementById('nominee-position').value = '';
+            document.getElementById('nominee-dept').value = '';
+            setThaiDateSelectorsFromValue('appoint', '');
+            document.getElementById('ach-1').value = '';
+            document.getElementById('ach-2').value = '';
+            document.getElementById('ach-3').value = '';
+            document.getElementById('commander-opinion').value = '';
+            for (let i = 0; i < 10; i++) {
+                const sEl = document.getElementById(`score-input-${i}`);
+                const rEl = document.getElementById(`remark-input-${i}`);
+                if (sEl) {
+                    sEl.value = 0;
+                    delete sEl.dataset.touched;
+                }
+                if (rEl) rEl.value = '';
+            }
+            recalculateAllScores();
+        }
+
+        // =========================================================================
+        // 7. SUB-UNIT VIEW & EDIT PREVIOUSLY SUBMITTED EVALUATIONS
+        // =========================================================================
+        async function openUnitHistoryModal() {
+            const throttle = getAuthThrottleState();
+            if (throttle.locked) {
+                showToast(`กรุณารอ ${throttle.remainingSec} วินาที ก่อนทำรายการอีกครั้ง`, 'error');
+                return;
+            }
+
+            const unitName = document.getElementById('unit-select').value;
+            if (!unitName) {
+                showToast('กรุณาเลือกสังกัดหน่วยงานย่อยก่อนดูข้อมูล', 'error');
+                document.getElementById('unit-select').focus();
+                return;
+            }
+            const enteredPass = document.getElementById('unit-passcode').value.trim();
+            const unitObj = subUnits.find(u => u.name === unitName);
+
+            const enteredHash = await computePasscodeHash(enteredPass);
+            if (!unitObj || enteredHash !== unitObj.passHash) {
+                recordFailedAuthAttempt();
+                document.getElementById('unit-passcode').value = '';
+                showToast('รหัสยืนยันตัวตนของหน่วยงานไม่ถูกต้อง', 'error');
+                document.getElementById('unit-passcode').focus();
+                return;
+            }
+
+            resetAuthAttempts();
+            const unitRecords = records.filter(r => r.unitName === unitName);
+            const body = document.getElementById('unit-history-body');
+
+            if (unitRecords.length === 0) {
+                body.innerHTML = `
+                    <div class="text-center py-8 text-black/70">
+                        <i class="fa-regular fa-folder-open text-3xl text-crimson-500 mb-2"></i>
+                        <p class="font-bold">ยังไม่มีประวัติการส่งแบบประเมินของ ${escapeHtml(unitName)}</p>
+                    </div>
+                `;
+            } else {
+                body.innerHTML = `
+                    <p class="text-xs font-bold text-black/75">หน่วยงาน: <span class="text-crimson-700">${escapeHtml(unitName)}</span> (พบ ${unitRecords.length} รายการ)</p>
+                    ${unitRecords.map(r => `
+                        <div class="p-3.5 rounded-xl border border-crimson-200 bg-crimson-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-md bg-crimson-600 text-white text-[11px] font-bold">${escapeHtml(r.period)}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-white border border-crimson-300 text-black text-[11px] font-bold">${escapeHtml(r.personnelType)}</span>
+                                </div>
+                                <p class="font-bold text-sm text-black mt-1">${escapeHtml(r.nomineeName)} <span class="font-normal text-xs">(${escapeHtml(r.nomineePosition)})</span></p>
+                                <p class="text-xs font-bold text-emerald-700 mt-0.5">คะแนนรวม: ${r.totalScore} / 100 คะแนน</p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="closeUnitHistoryModal(); openDetailModal('${r.id}')" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-black text-xs font-bold hover:bg-slate-100">
+                                    ดูใบประเมิน
+                                </button>
+                                <button type="button" onclick="loadRecordForEditing('${r.id}')" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
+                                    <i class="fa-solid fa-pen mr-1"></i>แก้ไขข้อมูล
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            }
+
+            const modal = document.getElementById('unit-history-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeUnitHistoryModal() {
+            const modal = document.getElementById('unit-history-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function loadRecordForEditing(recordId, isAdminEdit = false) {
+            if (isAdminEdit && !isAdminUnlocked) {
+                showToast('ไม่มีสิทธิ์เข้าถึงส่วนนี้', 'error');
+                return;
+            }
+            const r = records.find(item => item.id === recordId);
+            if (!r) return;
+
+            closeUnitHistoryModal();
+            editingRecordId = r.id;
+
+            if (isAdminEdit) {
+                switchTab('form');
+            }
+
+            document.getElementById('form-period').value = r.period;
+            document.getElementById('unit-select').value = r.unitName;
+            syncOfficialHeaderMeta();
+            selectFormCategory(r.personnelType);
+
+            setRankAndNameFields('nominee', r.nomineeName || '');
+            document.getElementById('nominee-position').value = r.nomineePosition || '';
+            document.getElementById('nominee-dept').value = r.nomineeDept || '';
+            setThaiDateSelectorsFromValue('appoint', r.appointDate || '');
+
+            document.querySelectorAll('input[name="serviceDuration"]').forEach(el => {
+                el.checked = (el.value === r.serviceDuration);
+            });
+            document.querySelectorAll('input[name="disciplineHistory"]').forEach(el => {
+                el.checked = (el.value === r.disciplineHistory);
+            });
+
+            for (let i = 0; i < 10; i++) {
+                const sEl = document.getElementById(`score-input-${i}`);
+                const rEl = document.getElementById(`remark-input-${i}`);
+                if (sEl) {
+                    sEl.value = r.scores?.[i] ?? 0;
+                    sEl.dataset.touched = '1';
+                }
+                if (rEl) rEl.value = r.remarks?.[i] || '';
+            }
+            recalculateAllScores();
+
+            document.getElementById('ach-1').value = r.ach1 || '';
+            document.getElementById('ach-2').value = r.ach2 || '';
+            document.getElementById('ach-3').value = r.ach3 || '';
+            document.getElementById('commander-opinion').value = r.commanderOpinion || '';
+            setRankAndNameFields('recorder', r.recorderName || '');
+            document.getElementById('recorder-position').value = r.recorderPosition || '';
+            setThaiDateSelectorsFromValue('eval', r.evalDate || '');
+
+            document.getElementById('edit-mode-banner').classList.remove('hidden');
+            document.getElementById('editing-nominee-label').textContent = `${r.nomineeName} (${r.period})`;
+            showToast('ดึงข้อมูลเดิมมาแสดงในแบบฟอร์มแล้ว สามารถแก้ไขและกดบันทึกได้เลย', 'info');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelEditMode(clearFields = true) {
+            editingRecordId = null;
+            document.getElementById('edit-mode-banner').classList.add('hidden');
+            selectFormCategory(currentFormCategory);
+            if (clearFields) resetFormInputs();
+        }
+
+        function promptAdminDeleteRecord(recordId) {
+            if (!isAdminUnlocked) return;
+            const r = records.find(item => item.id === recordId);
+            if (!r) return;
+            pendingDeleteRecordId = recordId;
+            const txt = document.getElementById('delete-record-target-text');
+            if (txt) {
+                txt.textContent = `${r.nomineeName} (${r.personnelType}) — ${r.unitName}`;
+            }
+            const modal = document.getElementById('confirm-delete-record-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmDeleteRecordModal() {
+            pendingDeleteRecordId = null;
+            const modal = document.getElementById('confirm-delete-record-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeDeleteSingleRecord() {
+            if (!isAdminUnlocked || !pendingDeleteRecordId) return;
+            records = records.filter(r => r.id !== pendingDeleteRecordId);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            closeConfirmDeleteRecordModal();
+            updateNavBadge();
+            renderSubUnitLiveStatus();
+            renderMonthlyView();
+            renderDashboard();
+            showToast('ลบรายการแบบประเมินเรียบร้อยแล้ว', 'info');
+        }
+
+        // =========================================================================
+        // 8. MONTHLY WINNERS & CENTRAL DASHBOARD RENDERING
+        // =========================================================================
+        function renderMonthlyView() {
+            const selectedMonth = document.getElementById('monthly-month-select')?.value || MONTHS_LIST[0];
+            const monthRecords = records.filter(r => r.period === selectedMonth);
+
+            const officers = monthRecords
+                .filter(r => r.personnelType === 'นายทหารสัญญาบัตร')
+                .sort((a, b) => b.totalScore - a.totalScore);
+
+            const ncos = monthRecords
+                .filter(r => r.personnelType === 'นายทหารประทวน')
+                .sort((a, b) => b.totalScore - a.totalScore);
+
+            const officerContainer = document.getElementById('monthly-officer-list');
+            if (officerContainer) {
+                if (officers.length === 0) {
+                    officerContainer.innerHTML = `<p class="text-center text-sm text-black/60 py-6">ยังไม่มีข้อมูลการเสนอชื่อประเภทนายทหารสัญญาบัตรในเดือนนี้</p>`;
+                } else {
+                    officerContainer.innerHTML = officers.map((r, idx) => renderWinnerCard(r, idx === 0 ? 'ได้รับคัดเลือก (อันดับ 1)' : `อันดับที่ ${idx + 1}`, idx === 0)).join('');
+                }
+            }
+
+            const ncoContainer = document.getElementById('monthly-nco-list');
+            if (ncoContainer) {
+                if (ncos.length === 0) {
+                    ncoContainer.innerHTML = `<p class="text-center text-sm text-black/60 py-6">ยังไม่มีข้อมูลการเสนอชื่อประเภทนายทหารประทวนในเดือนนี้</p>`;
+                } else {
+                    ncoContainer.innerHTML = ncos.map((r, idx) => {
+                        const isSelected = idx < 2;
+                        const badgeText = idx === 0 ? 'ได้รับคัดเลือก (อันดับ 1)' : idx === 1 ? 'ได้รับคัดเลือก (อันดับ 2)' : `อันดับที่ ${idx + 1}`;
+                        return renderWinnerCard(r, badgeText, isSelected);
+                    }).join('');
+                }
+            }
+        }
+
+        function renderWinnerCard(r, badgeText, isWinner) {
+            return `
+                <div class="p-3.5 rounded-xl border-2 ${isWinner ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-white'} flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${isWinner ? 'bg-crimson-600 text-white' : 'bg-slate-200 text-black'} mb-1">
+                            ${isWinner ? '<i class="fa-solid fa-crown text-amber-300 mr-1"></i>' : ''}${badgeText}
+                        </span>
+                        <h4 class="font-bold text-base text-black truncate">${escapeHtml(r.nomineeName)}</h4>
+                        <p class="text-xs text-black/80 truncate">${escapeHtml(r.nomineePosition)} • ${escapeHtml(r.unitName)}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-xl font-bold text-crimson-700">${r.totalScore} <span class="text-xs text-black font-normal">คะแนน</span></div>
+                        <button type="button" onclick="openDetailModal('${r.id}')" class="mt-1 px-2.5 py-1 rounded-lg bg-white border border-crimson-300 text-xs font-bold text-black hover:bg-crimson-50">
+                            ดูใบประเมิน
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDashboard() {
+            const selectedMonth = document.getElementById('dashboard-month-filter')?.value || MONTHS_LIST[0];
+            const filterUnit = document.getElementById('filter-unit')?.value || 'ALL';
+            const filterType = document.getElementById('filter-type')?.value || 'ALL';
+
+            const savedInfo = JSON.parse(localStorage.getItem(SAVED_SUMMARY_KEY) || 'null');
+            const tsEl = document.getElementById('saved-summary-timestamp');
+            if (tsEl) {
+                tsEl.textContent = savedInfo ? `บันทึกล่าสุดเมื่อ: ${savedInfo.savedAt} (${savedInfo.period})` : '';
+            }
+
+            const unitGrid = document.getElementById('unit-status-grid');
+            if (unitGrid) {
+                unitGrid.innerHTML = subUnits.map(u => {
+                    const uRecs = records.filter(r => r.period === selectedMonth && r.unitName === u.name);
+                    const hasOfficer = uRecs.some(r => r.personnelType === 'นายทหารสัญญาบัตร');
+                    const hasNco = uRecs.some(r => r.personnelType === 'นายทหารประทวน');
+                    const isComplete = hasOfficer && hasNco;
+
+                    return `
+                        <div class="p-3.5 rounded-xl border-2 ${filterUnit === u.name ? 'border-crimson-600 bg-crimson-50/50 ring-2 ring-crimson-200' : uRecs.length > 0 ? 'border-emerald-500 bg-emerald-50/30' : 'border-crimson-200 bg-white'} flex flex-col justify-between gap-2.5 transition">
+                            <div>
+                                <div class="flex items-start justify-between gap-2">
+                                    <h4 class="font-bold text-sm text-black">${escapeHtml(u.name)}</h4>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${isComplete ? 'bg-emerald-600 text-white' : uRecs.length > 0 ? 'bg-amber-500 text-white' : 'bg-crimson-100 text-crimson-800'}">
+                                        ${isComplete ? 'ส่งครบแล้ว' : uRecs.length > 0 ? `ส่งแล้ว ${uRecs.length} นาย` : 'ยังไม่ส่ง'}
+                                    </span>
+                                </div>
+                                <div class="flex gap-2 mt-1.5 text-[11px] font-bold">
+                                    <span class="${hasOfficer ? 'text-emerald-700' : 'text-black/50'}">
+                                        <i class="fa-solid ${hasOfficer ? 'fa-circle-check' : 'fa-circle'} mr-1"></i>น.สัญญาบัตร
+                                    </span>
+                                    <span class="${hasNco ? 'text-emerald-700' : 'text-black/50'}">
+                                        <i class="fa-solid ${hasNco ? 'fa-circle-check' : 'fa-circle'} mr-1"></i>น.ประทวน
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 pt-2 border-t border-black/10">
+                                <button type="button" onclick="filterDashboardByUnit('${u.id}')" class="flex-1 py-2 px-2 rounded-lg ${filterUnit === u.name ? 'bg-crimson-600 text-white border-crimson-600' : 'bg-white hover:bg-crimson-50 text-black border-crimson-300'} border text-xs font-bold transition">
+                                    <i class="fa-solid fa-magnifying-glass mr-1"></i>${filterUnit === u.name ? 'กำลังแสดงผลหน่วยนี้' : 'ดูผลหน่วยนี้'}
+                                </button>
+                                <button type="button" onclick="exportExcelByUnitId('${u.id}')" class="py-2 px-2.5 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold" title="ดาวน์โหลดแบบประเมินของหน่วยนี้">
+                                    <i class="fa-solid fa-download mr-1"></i>โหลด Excel
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const filtered = records
+                .filter(r => r.period === selectedMonth && (filterUnit === 'ALL' || r.unitName === filterUnit) && (filterType === 'ALL' || r.personnelType === filterType))
+                .sort((a, b) => b.totalScore - a.totalScore);
+
+            const tbody = document.getElementById('ranking-tbody');
+            if (tbody) {
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-black/60 font-bold">ยังไม่มีข้อมูลการประเมินในเงื่อนไขที่เลือก</td></tr>`;
+                } else {
+                    tbody.innerHTML = filtered.map((r, idx) => `
+                        <tr class="hover:bg-crimson-50/40">
+                            <td class="py-3 px-3 text-center font-bold">${idx + 1}</td>
+                            <td class="py-3 px-3">
+                                <div class="font-bold text-black">${escapeHtml(r.nomineeName)}</div>
+                                <div class="text-xs text-black/70">${escapeHtml(r.nomineePosition)}</div>
+                            </td>
+                            <td class="py-3 px-3">
+                                <span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.personnelType === 'นายทหารสัญญาบัตร' ? 'bg-blue-100 text-blue-900' : 'bg-amber-100 text-amber-900'}">
+                                    ${escapeHtml(r.personnelType)}
+                                </span>
+                            </td>
+                            <td class="py-3 px-3 font-medium">${escapeHtml(r.unitName)}</td>
+                            <td class="py-3 px-3 text-center">
+                                <span class="text-base font-bold text-crimson-700">${r.totalScore}</span>
+                                <span class="text-xs text-black/60">/100</span>
+                            </td>
+                            <td class="py-3 px-3 text-center">
+                                <div class="inline-flex flex-wrap items-center justify-center gap-1">
+                                    <button type="button" onclick="openDetailModal('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-crimson-300 hover:bg-crimson-50 text-black text-xs font-bold" title="ดูใบประเมิน">
+                                        <i class="fa-solid fa-eye text-crimson-600 mr-1"></i>ดูใบประเมิน
+                                    </button>
+                                    <button type="button" onclick="loadRecordForEditing('${r.id}', true)" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold" title="แก้ไขข้อมูล">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button type="button" onclick="promptAdminDeleteRecord('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold" title="ลบรายการ">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            }
+        }
+
+        function filterDashboardByUnit(unitId) {
+            const unitObj = subUnits.find(u => u.id === unitId);
+            const el = document.getElementById('filter-unit');
+            if (el && unitObj) {
+                el.value = unitObj.name;
+                renderDashboard();
+                showToast(`กำลังแสดงผลการประเมินของ: ${unitObj.name}`, 'info');
+                const tableEl = document.getElementById('ranking-tbody');
+                if (tableEl) {
+                    tableEl.closest('.bg-white')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        function exportExcelByUnitId(unitId) {
+            const unitObj = subUnits.find(u => u.id === unitId);
+            if (unitObj) {
+                exportExcelA4(unitObj.name);
+            }
+        }
+
+        function resetUnitFilter() {
+            const el = document.getElementById('filter-unit');
+            if (el) el.value = 'ALL';
+            renderDashboard();
+            showToast('แสดงผลการประเมินของทุกหน่วยงานย่อย', 'info');
+        }
+
+        // =========================================================================
+        // 9. SAVE & PRINT OFFICIAL SUMMARY RECORD (แบบบันทึกสรุปผล)
+        // =========================================================================
+        function saveAndOpenSummaryDoc() {
+            if (!isAdminUnlocked) return;
+            const selectedMonth = document.getElementById('dashboard-month-filter')?.value || MONTHS_LIST[0];
+            const monthRecs = records.filter(r => r.period === selectedMonth);
+
+            const officers = monthRecs
+                .filter(r => r.personnelType === 'นายทหารสัญญาบัตร')
+                .sort((a, b) => b.totalScore - a.totalScore);
+
+            const ncos = monthRecs
+                .filter(r => r.personnelType === 'นายทหารประทวน')
+                .sort((a, b) => b.totalScore - a.totalScore);
+
+            const savedPayload = {
+                period: selectedMonth,
+                savedAt: new Date().toLocaleString('th-TH'),
+                officerWinner: officers[0] || null,
+                ncoWinners: ncos.slice(0, 2)
+            };
+            localStorage.setItem(SAVED_SUMMARY_KEY, JSON.stringify(savedPayload));
+            renderDashboard();
+            showToast(`บันทึกสรุปผลการคัดเลือกประจำเดือน ${selectedMonth} เรียบร้อยแล้ว`, 'success');
+
+            const contentEl = document.getElementById('summary-doc-content');
+            contentEl.innerHTML = buildOfficialSummaryDocumentHTML(selectedMonth, officers, ncos);
+
+            const modal = document.getElementById('summary-doc-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSummaryDocModal() {
+            const modal = document.getElementById('summary-doc-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function buildOfficialSummaryDocumentHTML(period, officers, ncos) {
+            const renderRows = (list, quotaCount) => {
+                if (!list || list.length === 0) {
+                    return `<tr><td colspan="5" style="border:1px solid #334155; padding:8px; text-align:center;">- ไม่มีข้อมูลการเสนอชื่อ -</td></tr>`;
+                }
+                return list.map((r, i) => `
+                    <tr style="background:${i < quotaCount ? '#fefce8' : '#ffffff'};">
+                        <td style="border:1px solid #334155; padding:6px; text-align:center; font-weight:bold;">${i + 1}</td>
+                        <td style="border:1px solid #334155; padding:6px; font-weight:bold;">${escapeHtml(r.nomineeName)}</td>
+                        <td style="border:1px solid #334155; padding:6px;">${escapeHtml(r.nomineePosition)} (${escapeHtml(r.unitName)})</td>
+                        <td style="border:1px solid #334155; padding:6px; text-align:center; font-weight:bold;">${r.totalScore}</td>
+                        <td style="border:1px solid #334155; padding:6px; text-align:center; font-weight:bold; color:${i < quotaCount ? '#b91c1c' : '#334155'};">
+                            ${i < quotaCount ? `ได้รับคัดเลือก (อันดับ ${i + 1})` : 'ผ่านเกณฑ์'}
+                        </td>
+                    </tr>
+                `).join('');
+            };
+
+            return `
+                <div style="font-family:'Tahoma','Thonburi','Sukhumvit Set',sans-serif; color:#0f172a; background:#ffffff; border:1.5px solid #1e3a8a; font-size:12px; line-height:1.45; letter-spacing:normal; padding:12px;">
+                    <div style="text-align:center; border-bottom:2px solid #1e3a8a; padding-bottom:8px; margin-bottom:10px;">
+                        <div style="font-size:16px; font-weight:bold; color:#1e3a8a;">แบบบันทึกสรุปผลการคัดเลือกกำลังพลดีเด่นประจำเดือน</div>
+                        <div style="font-size:13px; font-weight:bold; margin-top:2px;">หน่วย กองพันซ่อมบำรุงกรมการบินทหารบก (ฝธก./กพ.พัน.ซบร.บ.ทบ.)</div>
+                        <div style="font-size:12px; margin-top:2px;">ประจำเดือน ${escapeHtml(period)}</div>
+                    </div>
+                    <p style="margin:6px 0;"><b>1. ประเภทนายทหารสัญญาบัตร (โควตาคัดเลือก 1 นาย)</b></p>
+                    <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-bottom:12px;">
+                        <thead>
+                            <tr style="background:#1e3a8a; color:#ffffff;">
+                                <th style="border:1px solid #334155; padding:5px; width:45px;">อันดับ</th>
+                                <th style="border:1px solid #334155; padding:5px;">ยศ - ชื่อ - สกุล</th>
+                                <th style="border:1px solid #334155; padding:5px;">ตำแหน่ง / หน่วย</th>
+                                <th style="border:1px solid #334155; padding:5px; width:65px;">คะแนน</th>
+                                <th style="border:1px solid #334155; padding:5px; width:130px;">ผลการคัดเลือก</th>
+                            </tr>
+                        </thead>
+                        <tbody>${renderRows(officers, 1)}</tbody>
+                    </table>
+                    <p style="margin:6px 0;"><b>2. ประเภทนายทหารประทวน (โควตาคัดเลือก 2 นาย)</b></p>
+                    <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-bottom:16px;">
+                        <thead>
+                            <tr style="background:#1e3a8a; color:#ffffff;">
+                                <th style="border:1px solid #334155; padding:5px; width:45px;">อันดับ</th>
+                                <th style="border:1px solid #334155; padding:5px;">ยศ - ชื่อ - สกุล</th>
+                                <th style="border:1px solid #334155; padding:5px;">ตำแหน่ง / หน่วย</th>
+                                <th style="border:1px solid #334155; padding:5px; width:65px;">คะแนน</th>
+                                <th style="border:1px solid #334155; padding:5px; width:130px;">ผลการคัดเลือก</th>
+                            </tr>
+                        </thead>
+                        <tbody>${renderRows(ncos, 2)}</tbody>
+                    </table>
+                    <div style="display:flex; justify-content:space-between; margin-top:24px; padding:0 16px; font-size:12px;">
+                        <div style="text-align:center;">
+                            <p>ลงชื่อ ...................................................... ผู้สรุปผล</p>
+                            <p>( ...................................................... )</p>
+                            <p>เจ้าหน้าที่ ฝธก./กพ.พัน.ซบร.บ.ทบ.</p>
+                        </div>
+                        <div style="text-align:center;">
+                            <p>ลงชื่อ ...................................................... ประธานกรรมการ</p>
+                            <p>( ...................................................... )</p>
+                            <p>รอง ผบ.พัน.ซบร.บ.ทบ.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function printSummaryDocModal() {
+            const html = document.getElementById('summary-doc-content').innerHTML;
+            const selectedMonth = document.getElementById('dashboard-month-filter')?.value || 'สรุปผลประจำเดือน';
+            openDirectPrintSheet(html, `แบบบันทึกสรุปผล_${sanitizeFilename(selectedMonth)}`);
+        }
+
+        // =========================================================================
+        // 10. INDIVIDUAL EVALUATION FORM MODAL, DIRECT PRINT, PDF & EXCEL A4
+        // =========================================================================
+        function openDetailModal(recordId) {
+            const r = records.find(item => item.id === recordId);
+            if (!r) return;
+            currentViewingRecord = r;
+
+            const content = document.getElementById('modal-content');
+            content.innerHTML = buildOfficialSingleFormHTML(r);
+
+            const dlExcelBtn = document.getElementById('modal-download-single-btn');
+            if (dlExcelBtn) {
+                dlExcelBtn.onclick = () => exportSingleRecordExcelA4(r.id);
+            }
+
+            const dlPdfBtn = document.getElementById('modal-download-pdf-btn');
+            if (dlPdfBtn) {
+                dlPdfBtn.onclick = () => exportSingleRecordPdfDirect(r.id);
+            }
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('detail-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            currentViewingRecord = null;
+        }
+
+        function buildOfficialSingleFormHTML(r) {
+            const gradeText = r.totalScore >= 90 ? 'ดีเยี่ยม'
+                : r.totalScore >= 80 ? 'ดีมาก'
+                : r.totalScore >= 70 ? 'ดี'
+                : r.totalScore >= 60 ? 'ปานกลาง'
+                : 'ต้องปรับปรุง';
+
+            let criteriaRowsHTML = '';
+            FORM_STRUCTURE.forEach((cat, cIdx) => {
+                criteriaRowsHTML += `
+                    <tr style="background:#dbeafe; font-weight:bold;">
+                        <td colspan="5" style="border:1px solid #64748b; padding:3px 6px;">${cat.title}</td>
+                    </tr>
+                `;
+                cat.items.forEach(q => {
+                    const sc = r.scores?.[q.idx] ?? 0;
+                    const rm = r.remarks?.[q.idx] || '';
+                    criteriaRowsHTML += `
+                        <tr>
+                            <td style="border:1px solid #64748b; padding:3px 4px; text-align:center; font-weight:bold;">${q.no}</td>
+                            <td style="border:1px solid #64748b; padding:3px 6px;">${q.text}</td>
+                            <td style="border:1px solid #64748b; padding:3px 4px; text-align:center;">${q.max}</td>
+                            <td style="border:1px solid #64748b; padding:3px 4px; text-align:center; font-weight:bold; color:#1e3a8a;">${sc}</td>
+                            <td style="border:1px solid #64748b; padding:3px 6px;">${escapeHtml(rm)}</td>
+                        </tr>
+                    `;
+                });
+                const catTotal = r.catTotals?.[cIdx] ?? 0;
+                criteriaRowsHTML += `
+                    <tr style="background:#f1f5f9; font-weight:bold;">
+                        <td colspan="2" style="border:1px solid #64748b; padding:3px 6px; text-align:center;">${cat.sumLabel}</td>
+                        <td style="border:1px solid #64748b; padding:3px 4px; text-align:center;">${cat.maxTotal}</td>
+                        <td style="border:1px solid #64748b; padding:3px 4px; text-align:center; color:#1e3a8a;">${catTotal}</td>
+                        <td style="border:1px solid #64748b; padding:3px 6px;"></td>
+                    </tr>
+                `;
+            });
+
+            const dur6 = r.serviceDuration === 'ครบ 6 เดือนขึ้นไป' ? '[✓]' : '[ ]';
+            const durLess = r.serviceDuration === 'ไม่ครบ' ? '[✓]' : '[ ]';
+            const discClean = r.disciplineHistory === 'ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน' ? '[✓]' : '[ ]';
+            const discPunish = r.disciplineHistory === 'เคยถูกลงทัณฑ์' ? '[✓]' : '[ ]';
+
+            return `
+                <div style="font-family:'Tahoma','Thonburi','Sukhumvit Set',sans-serif; color:#0f172a; background:#ffffff; border:1.5px solid #1e3a8a; font-size:11px; line-height:1.35; letter-spacing:normal;">
+                    <div style="text-align:center; padding:6px 8px; border-bottom:2px solid #1e3a8a;">
+                        <div style="font-size:14.5px; font-weight:bold; color:#1e3a8a;">
+                            แบบประเมินคัดเลือกกำลังพลดีเด่นประจำเดือน (${escapeHtml(r.personnelType)})
+                        </div>
+                        <div style="font-size:11.5px; font-weight:bold; color:#334155; margin-top:2px;">
+                            ประจำเดือน ${escapeHtml(r.period)} | สังกัดหน่วย: ${escapeHtml(r.unitName)}
+                        </div>
+                    </div>
+
+                    <div style="background:#1e3a8a; color:#ffffff; font-weight:bold; padding:3.5px 8px; font-size:11.5px;">ส่วนที่ 1 : ข้อมูลผู้รับการประเมิน</div>
+                    <table style="width:100%; border-collapse:collapse; font-size:11px;">
+                        <tr>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px; background:#f8fafc; font-weight:bold; width:17%;">ยศ - ชื่อ - สกุล</td>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px; width:33%; font-weight:bold;">${escapeHtml(r.nomineeName)}</td>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px; background:#f8fafc; font-weight:bold; width:16%;">ตำแหน่ง</td>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px; width:34%;">${escapeHtml(r.nomineePosition)}</td>
+                        </tr>
+                        <tr>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px; background:#f8fafc; font-weight:bold;">สังกัด / ฝ่าย / แผนก</td>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px;">${escapeHtml(r.nomineeDept)}</td>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px; background:#f8fafc; font-weight:bold;">วันที่บรรจุ</td>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px;">${escapeHtml(r.appointDate || '-')}</td>
+                        </tr>
+                        <tr>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px; background:#f8fafc; font-weight:bold;">ระยะเวลาปฏิบัติงาน</td>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px;">
+                                <div>${dur6} ครบ 6 เดือนขึ้นไป &nbsp;&nbsp; ${durLess} ไม่ครบ</div>
+                            </td>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px; background:#f8fafc; font-weight:bold;">ประวัติทางวินัย</td>
+                            <td style="border:1px solid #64748b; padding:3.5px 6px; line-height:1.35;">
+                                <div>${discClean} ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน</div>
+                                <div>${discPunish} เคยถูกลงทัณฑ์</div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div style="background:#1e3a8a; color:#ffffff; font-weight:bold; padding:3.5px 8px; font-size:11.5px;">ส่วนที่ 2 : ตารางการประเมินผลการปฏิบัติงาน</div>
+                    <table style="width:100%; border-collapse:collapse; font-size:10.5px;">
+                        <thead>
+                            <tr style="background:#1e3a8a; color:#ffffff;">
+                                <th style="border:1px solid #64748b; padding:3.5px 3px; width:38px; text-align:center;">ลำดับ</th>
+                                <th style="border:1px solid #64748b; padding:3.5px 6px; text-align:left;">หัวข้อและรายละเอียดตัวชี้วัด</th>
+                                <th style="border:1px solid #64748b; padding:3.5px 3px; width:64px; text-align:center;">คะแนนเต็ม</th>
+                                <th style="border:1px solid #64748b; padding:3.5px 3px; width:68px; text-align:center;">คะแนนที่ได้</th>
+                                <th style="border:1px solid #64748b; padding:3.5px 6px; text-align:left; width:23%;">หมายเหตุ / หลักฐาน</th>
+                            </tr>
+                        </thead>
+                        <tbody>${criteriaRowsHTML}</tbody>
+                        <tfoot>
+                            <tr style="background:#dbeafe; font-weight:bold; font-size:11.5px;">
+                                <td colspan="2" style="border:1px solid #64748b; padding:4px 6px; text-align:center;">รวมคะแนนทั้งสิ้น (คะแนนเต็ม 100 คะแนน)</td>
+                                <td style="border:1px solid #64748b; padding:4px; text-align:center;">100</td>
+                                <td style="border:1px solid #64748b; padding:4px; text-align:center; color:#1e3a8a; font-size:13px;">${r.totalScore}</td>
+                                <td style="border:1px solid #64748b; padding:4px; text-align:center; color:#15803d;">${gradeText}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="5" style="border:1px solid #64748b; padding:3px 6px; text-align:center; font-size:10px;">
+                                    เกณฑ์ระดับคะแนน : 90 - 100 = ดีเยี่ยม | 80 - 89 = ดีมาก | 70 - 79 = ดี | 60 - 69 = ปานกลาง | ต่ำกว่า 60 = ต้องปรับปรุง
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div style="background:#1e3a8a; color:#ffffff; font-weight:bold; padding:3.5px 8px; font-size:11.5px;">ส่วนที่ 3 : ผลงานเด่นและเหตุผลประกอบการเสนอชื่อ</div>
+                    <div style="padding:4px 8px; border-bottom:1px solid #64748b; font-size:10.5px; line-height:1.35;">
+                        <p style="margin:1px 0;"><b>1.</b> ${escapeHtml(r.ach1 || '-')}</p>
+                        <p style="margin:1px 0;"><b>2.</b> ${escapeHtml(r.ach2 || '-')}</p>
+                        <p style="margin:1px 0;"><b>3.</b> ${escapeHtml(r.ach3 || '-')}</p>
+                    </div>
+
+                    <div style="background:#1e3a8a; color:#ffffff; font-weight:bold; padding:3.5px 8px; font-size:11.5px;">ส่วนที่ 4 : ความเห็นและการรับรองของผู้บังคับบัญชาโดยตรง (ผู้ประเมิน)</div>
+                    <div style="padding:4px 8px; font-size:10.5px; line-height:1.35;">
+                        <p style="margin:0 0 6px 0;"><b>ความเห็นของผู้บังคับบัญชา:</b> ${escapeHtml(r.commanderOpinion || '-')}</p>
+                        <div style="text-align:right; margin-top:4px; padding-right:8px;">
+                            <p style="margin:1px 0;">ลงชื่อ ...................................................... ผู้ประเมิน</p>
+                            <p style="margin:1px 0;">( ${escapeHtml(r.recorderName || '......................................................')} )</p>
+                            <p style="margin:1px 0;">ตำแหน่ง ${escapeHtml(r.recorderPosition || '......................................................')}</p>
+                            <p style="margin:1px 0;">วันที่ ${escapeHtml(r.evalDate || '....../....../......')}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function printSingleModalForm() {
+            const html = document.getElementById('modal-content').innerHTML;
+            const nomineeName = currentViewingRecord?.nomineeName || 'กำลังพลดีเด่น';
+            openDirectPrintSheet(html, `${sanitizeFilename(nomineeName)}`);
+        }
+
+        function exportSingleRecordPdfDirect(recordId) {
+            const r = records.find(item => item.id === recordId);
+            if (!r) return;
+            const html = buildOfficialSingleFormHTML(r);
+            const fileBaseName = sanitizeFilename(r.nomineeName || 'กำลังพลดีเด่น');
+            const area = document.getElementById('direct-print-area');
+            area.innerHTML = `
+                <div class="no-print sticky top-0 z-10 bg-crimson-700 text-white px-4 py-3 flex items-center justify-between gap-2 shadow-md">
+                    <span class="font-bold text-xs sm:text-sm truncate"><i class="fa-solid fa-file-pdf mr-1.5"></i>กำลังสร้างไฟล์ PDF: ${escapeHtml(r.nomineeName)}</span>
+                    <button type="button" onclick="closeDirectPrintSheet()" class="px-3 py-1.5 rounded-xl bg-crimson-900 text-white font-bold text-xs sm:text-sm">ปิด</button>
+                </div>
+                <div id="direct-print-sheet" class="max-w-[210mm] mx-auto p-3 sm:p-6 bg-white">
+                    ${html}
+                </div>
+            `;
+            area.classList.remove('hidden');
+            downloadDirectSheetAsPdf(fileBaseName, true);
+        }
+
+        function printCurrentDraftForm() {
+            const scores = [];
+            const remarks = [];
+            for (let i = 0; i < 10; i++) {
+                scores.push(parseInt(document.getElementById(`score-input-${i}`)?.value, 10) || 0);
+                remarks.push(sanitizeUserText(document.getElementById(`remark-input-${i}`)?.value, 200));
+            }
+            const catTotals = [
+                scores[0] + scores[1] + scores[2],
+                scores[3] + scores[4] + scores[5],
+                scores[6] + scores[7],
+                scores[8] + scores[9]
+            ];
+            const draftRecord = {
+                period: document.getElementById('form-period').value,
+                unitName: document.getElementById('unit-select').value,
+                nomineeName: sanitizeUserText(document.getElementById('nominee-name').value, 100) || 'แบบประเมินกำลังพลดีเด่น',
+                nomineePosition: sanitizeUserText(document.getElementById('nominee-position').value, 120) || '........................................',
+                nomineeDept: sanitizeUserText(document.getElementById('nominee-dept').value, 120) || '........................................',
+                appointDate: document.getElementById('appoint-date').value,
+                personnelType: currentFormCategory,
+                serviceDuration: document.querySelector('input[name="serviceDuration"]:checked')?.value || 'ครบ 6 เดือนขึ้นไป',
+                disciplineHistory: document.querySelector('input[name="disciplineHistory"]:checked')?.value || 'ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน',
+                scores,
+                remarks,
+                catTotals,
+                totalScore: catTotals.reduce((a, b) => a + b, 0),
+                ach1: sanitizeUserText(document.getElementById('ach-1').value, 500),
+                ach2: sanitizeUserText(document.getElementById('ach-2').value, 500),
+                ach3: sanitizeUserText(document.getElementById('ach-3').value, 500),
+                commanderOpinion: sanitizeUserText(document.getElementById('commander-opinion').value, 500),
+                recorderName: sanitizeUserText(document.getElementById('recorder-name').value, 100),
+                recorderPosition: sanitizeUserText(document.getElementById('recorder-position').value, 120),
+                evalDate: document.getElementById('eval-date').value
+            };
+            const html = buildOfficialSingleFormHTML(draftRecord);
+            openDirectPrintSheet(html, `${sanitizeFilename(draftRecord.nomineeName)}`);
+        }
+
+        function openDirectPrintSheet(innerHtml, fileBaseName) {
+            const area = document.getElementById('direct-print-area');
+            area.innerHTML = `
+                <div class="no-print sticky top-0 z-10 bg-crimson-700 text-white px-4 py-3 flex items-center justify-between gap-2 shadow-md">
+                    <span class="font-bold text-xs sm:text-sm truncate"><i class="fa-solid fa-file-pdf mr-1.5"></i>${escapeHtml(fileBaseName)} (A4)</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-white text-black font-bold text-xs sm:text-sm shadow-xs">
+                            <i class="fa-solid fa-print text-crimson-600 mr-1"></i>สั่งพิมพ์ (Print)
+                        </button>
+                        <button type="button" onclick="downloadDirectSheetAsPdf('${escapeHtml(fileBaseName)}')" class="px-3 py-1.5 rounded-xl bg-amber-400 text-black font-bold text-xs sm:text-sm shadow-xs">
+                            <i class="fa-solid fa-file-arrow-down mr-1"></i>บันทึก PDF (A4)
+                        </button>
+                        <button type="button" onclick="closeDirectPrintSheet()" class="px-3 py-1.5 rounded-xl bg-crimson-900 text-white font-bold text-xs sm:text-sm">
+                            ปิด
+                        </button>
+                    </div>
+                </div>
+                <div id="direct-print-sheet" class="max-w-[210mm] mx-auto p-3 sm:p-6 bg-white">
+                    ${innerHtml}
+                </div>
+            `;
+            area.classList.remove('hidden');
+            document.body.classList.add('printing-direct-area');
+            try {
+                window.print();
+            } catch (err) {
+                console.warn('Print trigger fallback:', err);
+            }
+        }
+
+        function closeDirectPrintSheet() {
+            const area = document.getElementById('direct-print-area');
+            area.classList.add('hidden');
+            area.innerHTML = '';
+            document.body.classList.remove('printing-direct-area');
+        }
+
+        function downloadDirectSheetAsPdf(fileBaseName, autoCloseAfter = false) {
+            const element = document.getElementById('direct-print-sheet');
+            if (!element) return;
+            if (typeof html2pdf === 'undefined') {
+                window.print();
+                return;
+            }
+            showToast('กำลังสร้างไฟล์ PDF พอดี 1 หน้ากระดาษ A4...', 'info');
+
+            const prevMaxWidth = element.style.maxWidth;
+            const prevWidth = element.style.width;
+            const prevPadding = element.style.padding;
+            const prevMargin = element.style.margin;
+            element.style.maxWidth = '730px';
+            element.style.width = '730px';
+            element.style.padding = '0px';
+            element.style.margin = '0 auto';
+
+            const finalFilename = `${sanitizeFilename(fileBaseName || 'แบบประเมินกำลังพลดีเด่น')}.pdf`;
+
+            const opt = {
+                margin: [6, 8, 6, 8],
+                filename: finalFilename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    width: 730,
+                    windowWidth: 730,
+                    scrollX: 0,
+                    scrollY: 0
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.style.maxWidth = prevMaxWidth;
+                element.style.width = prevWidth;
+                element.style.padding = prevPadding;
+                element.style.margin = prevMargin;
+                if (autoCloseAfter) closeDirectPrintSheet();
+                showToast(`ดาวน์โหลดไฟล์ "${finalFilename}" เรียบร้อยแล้ว`, 'success');
+            }).catch(() => {
+                element.style.maxWidth = prevMaxWidth;
+                element.style.width = prevWidth;
+                element.style.padding = prevPadding;
+                element.style.margin = prevMargin;
+                if (autoCloseAfter) closeDirectPrintSheet();
+            });
+        }
+
+        function exportSingleRecordExcelA4(recordId) {
+            const r = records.find(item => item.id === recordId);
+            if (!r) return;
+            const formHtml = buildOfficialSingleFormHTML(r);
+            const safeName = sanitizeFilename(r.nomineeName || 'กำลังพลดีเด่น');
+            const sheetTitle = escapeXmlText(`แบบประเมิน_${r.nomineeName || 'กำลังพลดีเด่น'}`).substring(0, 31);
+
+            const excelDoc = `<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:x="urn:schemas-microsoft-com:office:excel"
+      xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+    <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8">
+    <meta name="ProgId" content="Excel.Sheet">
+    <meta name="Generator" content="RTA Aviation Evaluation System">
+    <!--[if gte mso 9]>
+    <xml>
+        <x:ExcelWorkbook>
+            <x:ExcelWorksheets>
+                <x:ExcelWorksheet>
+                    <x:Name>${sheetTitle}</x:Name>
+                    <x:WorksheetOptions>
+                        <x:DisplayGridlines/>
+                        <x:Print>
+                            <x:ValidPrinterInfo/>
+                            <x:FitToPage/>
+                            <x:FitWidth>1</x:FitWidth>
+                            <x:FitHeight>1</x:FitHeight>
+                        </x:Print>
+                        <x:PageSetup>
+                            <x:Layout x:Orientation="Portrait"/>
+                            <x:PageMargins x:Bottom="0.4" x:Left="0.4" x:Right="0.4" x:Top="0.4"/>
+                        </x:PageSetup>
+                    </x:WorksheetOptions>
+                </x:ExcelWorksheet>
+            </x:ExcelWorksheets>
+        </x:ExcelWorkbook>
+    </xml>
+    <![endif]-->
+    <style>
+        @page { size: A4 portrait; margin: 8mm; }
+        body {
+            font-family: 'Sarabun', 'Tahoma', 'TH Sarabun New', sans-serif;
+            color: #0f172a;
+            background: #ffffff;
+            margin: 0;
+            padding: 8px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            mso-displayed-currency: "THB";
+        }
+        td, th {
+            border: 1px solid #64748b;
+            padding: 4px 6px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>${formHtml}</body>
+</html>`;
+            triggerExcelDownload(excelDoc, `${safeName}.xls`);
+        }
+
+        function exportExcelA4(specificUnitName = null) {
+            if (!isAdminUnlocked) return;
+            const selectedMonth = document.getElementById('dashboard-month-filter')?.value || MONTHS_LIST[0];
+            const filterUnit = specificUnitName || document.getElementById('filter-unit')?.value || 'ALL';
+            const filterType = specificUnitName ? 'ALL' : (document.getElementById('filter-type')?.value || 'ALL');
+
+            const list = records
+                .filter(r => r.period === selectedMonth && (filterUnit === 'ALL' || r.unitName === filterUnit) && (filterType === 'ALL' || r.personnelType === filterType))
+                .sort((a, b) => b.totalScore - a.totalScore);
+
+            if (list.length === 0) {
+                showToast('ไม่มีข้อมูลสำหรับส่งออก Excel ในเงื่อนไขที่เลือก', 'error');
+                return;
+            }
+
+            const rows = list.map((r, i) => {
+                const c = r.catTotals || [0, 0, 0, 0];
+                const grade = r.totalScore >= 90 ? 'ดีเยี่ยม' : r.totalScore >= 80 ? 'ดีมาก' : r.totalScore >= 70 ? 'ดี' : r.totalScore >= 60 ? 'ปานกลาง' : 'ต้องปรับปรุง';
+                return `
+                    <tr>
+                        <td style="text-align:center; mso-number-format:'0';">${i + 1}</td>
+                        <td style="mso-number-format:'@'; font-weight:bold;">${escapeHtml(sanitizeExcelFormula(r.nomineeName))}</td>
+                        <td style="mso-number-format:'@';">${escapeHtml(sanitizeExcelFormula(r.nomineePosition))}</td>
+                        <td style="mso-number-format:'@';">${escapeHtml(sanitizeExcelFormula(r.personnelType))}</td>
+                        <td style="mso-number-format:'@';">${escapeHtml(sanitizeExcelFormula(r.unitName))}</td>
+                        <td style="text-align:center; mso-number-format:'0';">${Number(c[0]) || 0}</td>
+                        <td style="text-align:center; mso-number-format:'0';">${Number(c[1]) || 0}</td>
+                        <td style="text-align:center; mso-number-format:'0';">${Number(c[2]) || 0}</td>
+                        <td style="text-align:center; mso-number-format:'0';">${Number(c[3]) || 0}</td>
+                        <td style="text-align:center; font-weight:bold; color:#1e3a8a; mso-number-format:'0';">${Number(r.totalScore) || 0}</td>
+                        <td style="text-align:center; font-weight:bold; mso-number-format:'@';">${escapeHtml(grade)}</td>
+                        <td style="mso-number-format:'@';">${escapeHtml(sanitizeExcelFormula(r.achievementDesc || ''))}</td>
+                        <td style="mso-number-format:'@';">${escapeHtml(sanitizeExcelFormula(r.commanderOpinion || ''))}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const sheetName = escapeXmlText(`สรุปผล_${selectedMonth}`).substring(0, 31);
+
+            const excelHtml = `<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:x="urn:schemas-microsoft-com:office:excel"
+      xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+    <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8">
+    <meta name="ProgId" content="Excel.Sheet">
+    <meta name="Generator" content="RTA Aviation Evaluation System">
+    <!--[if gte mso 9]>
+    <xml>
+        <x:ExcelWorkbook>
+            <x:ExcelWorksheets>
+                <x:ExcelWorksheet>
+                    <x:Name>${sheetName}</x:Name>
+                    <x:WorksheetOptions>
+                        <x:DisplayGridlines/>
+                        <x:Print>
+                            <x:ValidPrinterInfo/>
+                            <x:FitToPage/>
+                            <x:FitWidth>1</x:FitWidth>
+                            <x:FitHeight>0</x:FitHeight>
+                        </x:Print>
+                        <x:PageSetup>
+                            <x:Layout x:Orientation="Landscape"/>
+                            <x:PageMargins x:Bottom="0.4" x:Left="0.4" x:Right="0.4" x:Top="0.4"/>
+                        </x:PageSetup>
+                    </x:WorksheetOptions>
+                </x:ExcelWorksheet>
+            </x:ExcelWorksheets>
+        </x:ExcelWorkbook>
+    </xml>
+    <![endif]-->
+    <style>
+        @page { size: A4 landscape; margin: 10mm; }
+        body { font-family: 'Sarabun', 'Tahoma', 'TH Sarabun New', sans-serif; font-size: 13px; color: #0f172a; }
+        table { border-collapse: collapse; width: 100%; }
+        th { background-color: #1e3a8a; color: #ffffff; font-weight: bold; border: 1px solid #334155; padding: 6px; }
+        td { border: 1px solid #64748b; padding: 5px; vertical-align: top; }
+    </style>
+</head>
+<body>
+    <h2 style="text-align:center; color:#1e3a8a; margin-bottom:4px;">สรุปรายชื่อและผลคะแนนการคัดเลือกกำลังพลดีเด่น (ฝธก./กพ.พัน.ซบร.บ.ทบ.)</h2>
+    <p style="text-align:center; margin-top:0; margin-bottom:10px;">ประจำเดือน ${escapeHtml(selectedMonth)} | หน่วยงาน: ${escapeHtml(filterUnit === 'ALL' ? 'ทุกหน่วยงานย่อย' : filterUnit)}</p>
+    <table>
+        <thead>
+            <tr>
+                <th>อันดับ</th>
+                <th>ยศ - ชื่อ - สกุล</th>
+                <th>ตำแหน่ง</th>
+                <th>ประเภท</th>
+                <th>สังกัดหน่วย</th>
+                <th>หมวด 1 (30)</th>
+                <th>หมวด 2 (40)</th>
+                <th>หมวด 3 (20)</th>
+                <th>หมวด 4 (10)</th>
+                <th>รวม (100)</th>
+                <th>ระดับ</th>
+                <th>ผลงานเด่น</th>
+                <th>ความเห็นผู้บังคับบัญชา</th>
+            </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+    </table>
+</body>
+</html>`;
+
+            const unitSuffix = filterUnit === 'ALL' ? 'ทุกหน่วย' : sanitizeFilename(filterUnit);
+            triggerExcelDownload(excelHtml, `สรุปผลกำลังพลดีเด่น_${unitSuffix}_${sanitizeFilename(selectedMonth)}.xls`);
+        }
+
+        function escapeXmlText(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&apos;')
+                .replace(/[\\/?*[\]:]/g, ' ');
+        }
+
+        function triggerExcelDownload(htmlContent, filename) {
+            try {
+                const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+                const blob = new Blob([bom, htmlContent], { type: 'application/vnd.ms-excel;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.rel = 'noopener noreferrer';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 2500);
+                showToast(`ดาวน์โหลดไฟล์ "${filename}" เรียบร้อยแล้ว`, 'success');
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ Excel กรุณาลองใหม่อีกครั้ง', 'error');
+            }
+        }
+
+        // =========================================================================
+        // 11. GOOGLE SHEETS API SYNC, DEMO DATA & SECURITY SANITIZERS
+        // =========================================================================
+        function saveGasUrl() {
+            if (!isAdminUnlocked) return;
+            const url = document.getElementById('gas-url-input').value.trim();
+            if (!url || !url.startsWith('https://')) {
+                showToast('กรุณากรอก Web App URL ที่ขึ้นต้นด้วย https:// เท่านั้น', 'error');
+                return;
+            }
+            localStorage.setItem(GAS_URL_KEY, url);
+            updateConnectionBadge();
+            showToast('บันทึกการเชื่อมต่อ Google Sheets เรียบร้อยแล้ว', 'success');
+        }
+
+        function clearGasUrl() {
+            if (!isAdminUnlocked) return;
+            localStorage.removeItem(GAS_URL_KEY);
+            document.getElementById('gas-url-input').value = '';
+            updateConnectionBadge();
+            showToast('ยกเลิกการเชื่อมต่อ Google Sheets แล้ว (สลับเป็นโหมดในเครื่อง)', 'info');
+        }
+
+        async function syncFromGoogleSheets() {
+            if (!isAdminUnlocked) return;
+            const gasUrl = localStorage.getItem(GAS_URL_KEY);
+            if (!gasUrl || !gasUrl.startsWith('https://')) {
+                showToast('กรุณาบันทึก Web App URL ของ Google Sheets ก่อนซิงค์ข้อมูล', 'error');
+                return;
+            }
+            showToast('กำลังดึงข้อมูลล่าสุดจาก Google Sheets...', 'info');
+            try {
+                const res = await fetch(gasUrl);
+                const data = await res.json();
+                if (data.status === 'success' && Array.isArray(data.records)) {
+                    records = data.records;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+                    updateNavBadge();
+                    renderSubUnitLiveStatus();
+                    renderMonthlyView();
+                    renderDashboard();
+                    showToast(`ซิงค์ข้อมูลสำเร็จ (${records.length} รายการ)`, 'success');
+                } else {
+                    showToast('ไม่พบข้อมูลใน Google Sheets หรือรูปแบบไม่ถูกต้อง', 'error');
+                }
+            } catch (err) {
+                showToast('ไม่สามารถเชื่อมต่อ Google Sheets ได้ กรุณาตรวจสอบสิทธิ์ Web App (Anyone)', 'error');
+            }
+        }
+
+        function updateConnectionBadge() {
+            const gasUrl = localStorage.getItem(GAS_URL_KEY);
+            const badge = document.getElementById('connection-status-badge');
+            const input = document.getElementById('gas-url-input');
+            if (input && gasUrl) input.value = gasUrl;
+            if (!badge) return;
+            if (gasUrl && gasUrl.startsWith('https://')) {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>ออนไลน์ (Google Sheets)</span>`;
+            } else {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-crimson-600"></span><span>โหมดในเครื่อง</span>`;
+            }
+        }
+
+        function confirmClearAllData() {
+            if (!isAdminUnlocked) return;
+            const modal = document.getElementById('confirm-clear-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmClearModal() {
+            const modal = document.getElementById('confirm-clear-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeClearAllData() {
+            if (!isAdminUnlocked) return;
+            records = [];
+            localStorage.removeItem(STORAGE_KEY);
+            closeConfirmClearModal();
+            updateNavBadge();
+            renderSubUnitLiveStatus();
+            renderMonthlyView();
+            renderDashboard();
+            showToast('ล้างข้อมูลแบบประเมินทั้งหมดในเครื่องเรียบร้อยแล้ว', 'info');
+        }
+
+        function loadDemoData() {
+            if (!isAdminUnlocked) return;
+            const currentMonth = document.getElementById('dashboard-month-filter')?.value || MONTHS_LIST[0];
+            const demoItems = [
+                {
+                    id: 'DEMO-1-' + Date.now(),
+                    timestamp: new Date().toLocaleString('th-TH'),
+                    period: currentMonth,
+                    unitName: subUnits[0]?.name || 'ร้อย.บก.พัน.ซบร.บ.ทบ.',
+                    nomineeName: 'ร.อ. กิตติพงษ์ วัฒนากูล',
+                    nomineePosition: 'ผบ.มว.ซ่อมบำรุงฯ',
+                    nomineeDept: 'ร้อย.บก.พัน.ซบร.บ.ทบ.',
+                    appointDate: '2022-04-01',
+                    personnelType: 'นายทหารสัญญาบัตร',
+                    serviceDuration: 'ครบ 6 เดือนขึ้นไป',
+                    disciplineHistory: 'ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน',
+                    scores: [10, 10, 10, 15, 14, 10, 9, 10, 5, 5],
+                    remarks: ['ตรงต่อเวลาสม่ำเสมอ', 'แต่งกายเรียบร้อย', '', 'งานเสร็จทันกำหนด 100%', 'พัฒนาระบบตรวจเช็กอะไหล่', '', '', '', '', ''],
+                    catTotals: [30, 39, 19, 10],
+                    totalScore: 98,
+                    ach1: 'เป็นผู้นำในการปฏิบัติภารกิจซ่อมบำรุงอากาศยานสนับสนุนภารกิจช่วยเหลือประชาชนอย่างต่อเนื่อง',
+                    ach2: 'ริเริ่มพัฒนาระบบควบคุมคลังพัสดุดิจิทัล ลดระยะเวลาเบิกจ่ายยุทโธปกรณ์ลง 30%',
+                    ach3: 'มีความประพฤติเรียบร้อย มีระเบียบวินัยเคร่งครัด เป็นแบบอย่างที่ดีแก่ผู้ใต้บังคับบัญชา',
+                    commanderOpinion: 'เห็นสมควรได้รับการคัดเลือกเป็นกำลังพลดีเด่นประจำเดือน เนื่องจากมีความรู้ความสามารถสูงและทุ่มเทเสียสละ',
+                    recorderName: 'พ.ท. วีระชัย สุขสวัสดิ์',
+                    recorderPosition: 'รอง ผบ.พัน.ซบร.บ.ทบ.',
+                    evalDate: new Date().toISOString().split('T')[0]
+                },
+                {
+                    id: 'DEMO-2-' + Date.now(),
+                    timestamp: new Date().toLocaleString('th-TH'),
+                    period: currentMonth,
+                    unitName: subUnits[1]?.name || 'ร้อย.ซบร.1 พัน.ซบร.บ.ทบ.',
+                    nomineeName: 'จ.ส.อ. สมศักดิ์ เพียรพยายาม',
+                    nomineePosition: 'ช่างซ่อมเครื่องยนต์อากาศยาน ชั้น 1',
+                    nomineeDept: 'หมวดซ่อมเครื่องยนต์ ร้อย.ซบร.1',
+                    appointDate: '2020-10-01',
+                    personnelType: 'นายทหารประทวน',
+                    serviceDuration: 'ครบ 6 เดือนขึ้นไป',
+                    disciplineHistory: 'ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน',
+                    scores: [10, 9, 10, 15, 14, 10, 10, 9, 5, 5],
+                    remarks: ['', '', '', 'ซ่อมบำรุงเครื่องยนต์ตามวงรอบครบถ้วน', '', 'ปฏิบัติงานนอกเวลาในภารกิจเร่งด่วน', '', '', '', ''],
+                    catTotals: [29, 39, 19, 10],
+                    totalScore: 97,
+                    ach1: 'ปฏิบัติหน้าที่ตรวจซ่อมเครื่องยนต์อากาศยานด้วยความละเอียดรอบคอบ ไม่เกิดข้อผิดพลาด',
+                    ach2: 'ประดิษฐ์เครื่องมือช่วยถอดประกอบชิ้นส่วน ช่วยประหยัดเวลาในการซ่อมบำรุง',
+                    ach3: 'มีจิตสาธารณะ ช่วยเหลือเพื่อนร่วมงานและกิจกรรมของหน่วยอย่างสม่ำเสมอ',
+                    commanderOpinion: 'เห็นสมควรสนับสนุนให้ได้รับคัดเลือกเป็นกำลังพลดีเด่นประเภทนายทหารประทวน',
+                    recorderName: 'ร.อ. ณัฐพล ใจกล้า',
+                    recorderPosition: 'ผบ.ร้อย.ซบร.1 พัน.ซบร.บ.ทบ.',
+                    evalDate: new Date().toISOString().split('T')[0]
+                },
+                {
+                    id: 'DEMO-3-' + Date.now(),
+                    timestamp: new Date().toLocaleString('th-TH'),
+                    period: currentMonth,
+                    unitName: subUnits[2]?.name || 'ร้อย.ซบร.2 พัน.ซบร.บ.ทบ.',
+                    nomineeName: 'ส.อ. ธีรภัทร มั่นคง',
+                    nomineePosition: 'เสมียนกำลังพลและธุรการ',
+                    nomineeDept: 'บก.ร้อย.ซบร.2',
+                    appointDate: '2023-05-01',
+                    personnelType: 'นายทหารประทวน',
+                    serviceDuration: 'ครบ 6 เดือนขึ้นไป',
+                    disciplineHistory: 'ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน',
+                    scores: [9, 10, 10, 14, 13, 10, 9, 10, 5, 4],
+                    remarks: ['', '', '', '', '', '', '', '', '', ''],
+                    catTotals: [29, 37, 19, 9],
+                    totalScore: 94,
+                    ach1: 'จัดทำเอกสารงานกำลังพลและธุรการของกองร้อยได้อย่างถูกต้อง รวดเร็ว ครบถ้วน',
+                    ach2: 'จัดระบบแฟ้มเอกสารอิเล็กทรอนิกส์ สืบค้นข้อมูลย้อนหลังได้ทันที',
+                    ach3: 'รักษาวินัยและบุคลิกภาพทางทหารดีเยี่ยม',
+                    commanderOpinion: 'เป็นผู้มีความรับผิดชอบสูง สมควรได้รับการยกย่องเป็นกำลังพลดีเด่น',
+                    recorderName: 'ร.อ. เอกราช ศรีวิไล',
+                    recorderPosition: 'ผบ.ร้อย.ซบร.2 พัน.ซบร.บ.ทบ.',
+                    evalDate: new Date().toISOString().split('T')[0]
+                }
+            ];
+
+            records = [...demoItems, ...records];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            updateNavBadge();
+            renderSubUnitLiveStatus();
+            renderMonthlyView();
+            renderDashboard();
+            showToast('เพิ่มข้อมูลตัวอย่างสำหรับเดือนนี้เรียบร้อยแล้ว (3 นาย)', 'success');
+        }
+
+        function copyGasScriptCode() {
+            const codeText = document.getElementById('gas-script-code-box')?.innerText || '';
+            const temp = document.createElement('textarea');
+            temp.value = codeText;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('คัดลอกโค้ด Google Apps Script API เรียบร้อยแล้ว', 'success');
+        }
+
+        function togglePasscodeVisibility() {
+            const input = document.getElementById('unit-passcode');
+            const eye = document.getElementById('passcode-eye');
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (eye) eye.className = 'fa-regular fa-eye-slash';
+            } else {
+                input.type = 'password';
+                if (eye) eye.className = 'fa-regular fa-eye';
+            }
+        }
+
+        function updateNavBadge() {
+            const count = records.length;
+            const b1 = document.getElementById('nav-count-badge');
+            const b2 = document.getElementById('mobile-nav-count-badge');
+            if (b1) b1.textContent = count;
+            if (b2) b2.textContent = count;
+        }
+
+        function sanitizeUserText(str, maxLen = 500) {
+            return String(str ?? '')
+                .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+                .trim()
+                .substring(0, maxLen);
+        }
+
+        function sanitizeExcelFormula(str) {
+            const s = String(str ?? '');
+            return /^[=+\-@]/.test(s) ? "'" + s : s;
+        }
+
+        function sanitizeFilename(str) {
+            return String(str || '').trim().replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const borderCls = type === 'success' ? 'border-emerald-600' : type === 'error' ? 'border-crimson-600' : 'border-blue-600';
+            const iconCls = type === 'success' ? 'fa-circle-check text-emerald-600' : type === 'error' ? 'fa-circle-exclamation text-crimson-600' : 'fa-circle-info text-blue-600';
+            toast.className = `pointer-events-auto bg-white border-2 ${borderCls} text-black px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-bold transition-all`;
+            toast.innerHTML = `<i class="fa-solid ${iconCls} text-base shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // =========================================================================
+        // 12. INITIALIZATION
+        // =========================================================================
+        async function initApp() {
+            await initializeSecurityStore();
+            populateThaiDateSelectors();
+            populateMonthDropdowns();
+            renderUnitSelectDropdown();
+            renderOfficialCriteriaTable();
+            recalculateAllScores();
+            updateNavBadge();
+            updateConnectionBadge();
+            const evalDateInput = document.getElementById('eval-date');
+            if (evalDateInput && !evalDateInput.value) {
+                setThaiDateSelectorsFromValue('eval', new Date().toISOString().split('T')[0]);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
