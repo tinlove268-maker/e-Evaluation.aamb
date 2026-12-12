@@ -17,10 +17,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- html2pdf.js for 100% reliable A4 PDF export/print on Mobile, iPad, and Desktop -->
+    <!-- html2pdf.js for A4 PDF export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <!-- SheetJS (xlsx) for native .xlsx Excel file generation without format mismatch warnings -->
+    <!-- SheetJS for real .xlsx Excel export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- QRCode.js for System Access QR Code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -70,7 +72,7 @@
             }
         }
 
-        /* Official Form Styling (Keep Original Blue/White Aesthetic) */
+        /* Official Form Styling */
         .official-paper {
             font-family: 'Sarabun', sans-serif;
             background-color: #ffffff;
@@ -109,7 +111,7 @@
             border: 1px solid #cbd5e1;
             border-radius: 6px;
             padding: 8px 10px;
-            font-size: 16px; /* Prevent iOS auto-zoom */
+            font-size: 16px;
             font-family: 'Sarabun', sans-serif;
             color: #0f172a;
             background-color: #ffffff;
@@ -125,11 +127,6 @@
             outline: none;
             border-color: #1e3a8a;
             box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
-        }
-        input[type="date"].official-input {
-            -webkit-appearance: none;
-            appearance: none;
-            min-height: 42px;
         }
 
         /* Score Stepper Buttons */
@@ -206,13 +203,13 @@
 </head>
 <body class="font-sans text-black bg-white min-h-screen">
 
-    <!-- Top Header (Red & White Theme, Black Text) -->
+    <!-- Top Header -->
     <header class="bg-white border-b-2 border-crimson-600 sticky top-0 z-30 shadow-sm no-print">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-            <!-- Brand & Soldier Holding Golden Shield with Laurel Wreath Logo -->
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+            <!-- Brand & Soldier Holding Golden Shield Logo -->
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-b from-[#7f1d1d] to-[#450a0a] border-2 border-amber-400 shadow-md flex items-center justify-center shrink-0 overflow-hidden">
-                    <svg class="w-11 h-11 sm:w-13 sm:h-13" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <div class="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-b from-[#7f1d1d] to-[#450a0a] border-2 border-amber-400 shadow-md flex items-center justify-center shrink-0 overflow-hidden">
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="goldShieldGrad" x1="22" y1="26" x2="58" y2="62" gradientUnits="userSpaceOnUse">
                                 <stop offset="0%" stop-color="#FEF08A"/>
@@ -231,7 +228,6 @@
                                 <stop offset="100%" stop-color="#142413"/>
                             </linearGradient>
                         </defs>
-
                         <!-- Golden Laurel Wreath -->
                         <g stroke="#EAB308" stroke-width="1.2" fill="#FACC15">
                             <path d="M39 69 C26 67 16 58 13 44" fill="none" stroke="#CA8A04" stroke-width="1.8" stroke-linecap="round"/>
@@ -240,103 +236,57 @@
                             <ellipse cx="20.5" cy="57.5" rx="2.4" ry="5" transform="rotate(-50 20.5 57.5)"/>
                             <ellipse cx="25.5" cy="62" rx="2.4" ry="5" transform="rotate(-62 25.5 62)"/>
                             <ellipse cx="31.5" cy="65.5" rx="2.3" ry="4.8" transform="rotate(-74 31.5 65.5)"/>
-                            <ellipse cx="18.5" cy="48" rx="1.9" ry="3.8" transform="rotate(15 18.5 48)"/>
-                            <ellipse cx="21.5" cy="53.5" rx="2" ry="4" transform="rotate(5 21.5 53.5)"/>
-                            <ellipse cx="26" cy="58" rx="2" ry="4" transform="rotate(-8 26 58)"/>
-                            <ellipse cx="31.5" cy="61.5" rx="2" ry="3.8" transform="rotate(-20 31.5 61.5)"/>
-
                             <path d="M41 69 C54 67 64 58 67 44" fill="none" stroke="#CA8A04" stroke-width="1.8" stroke-linecap="round"/>
                             <ellipse cx="66" cy="46" rx="2.2" ry="4.5" transform="rotate(25 66 46)"/>
                             <ellipse cx="63.5" cy="52" rx="2.3" ry="4.8" transform="rotate(38 63.5 52)"/>
                             <ellipse cx="59.5" cy="57.5" rx="2.4" ry="5" transform="rotate(50 59.5 57.5)"/>
                             <ellipse cx="54.5" cy="62" rx="2.4" ry="5" transform="rotate(62 54.5 62)"/>
                             <ellipse cx="48.5" cy="65.5" rx="2.3" ry="4.8" transform="rotate(74 48.5 65.5)"/>
-                            <ellipse cx="61.5" cy="48" rx="1.9" ry="3.8" transform="rotate(-15 61.5 48)"/>
-                            <ellipse cx="58.5" cy="53.5" rx="2" ry="4" transform="rotate(-5 58.5 53.5)"/>
-                            <ellipse cx="54" cy="58" rx="2" ry="4" transform="rotate(8 54 58)"/>
-                            <ellipse cx="48.5" cy="61.5" rx="2" ry="3.8" transform="rotate(20 48.5 61.5)"/>
                             <circle cx="40" cy="69" r="2.2" fill="#FEF08A" stroke="#854D0E"/>
                         </g>
-
-                        <!-- Soldier Camo Shoulders & Arms -->
+                        <!-- Soldier Camo Shoulders -->
                         <path d="M16 44 C15 32 23 26 40 26 C57 26 65 32 64 44 C63 48 58 49 55 46 L52 38 L28 38 L25 46 C22 49 17 48 16 44 Z" fill="url(#camoBase)" stroke="#0F1F0E" stroke-width="1.2"/>
-                        <path d="M20 35 C22 33 25 34 24 37 C23 39 19 38 20 35 Z" fill="#4D7C0F" opacity="0.55"/>
-                        <path d="M55 34 C58 32 61 35 59 38 C57 40 54 37 55 34 Z" fill="#4D7C0F" opacity="0.55"/>
-                        <path d="M27 29 C30 28 32 30 30 32 C28 33 26 31 27 29 Z" fill="#365314" opacity="0.7"/>
-                        <path d="M49 29 C52 28 54 30 52 32 C50 33 48 31 49 29 Z" fill="#365314" opacity="0.7"/>
-                        <path d="M33 25 L40 31 L47 25 L44 23 L40 27 L36 23 Z" fill="#1A2E19" stroke="#3F6212" stroke-width="0.8"/>
-
-                        <!-- Soldier Neck & Head -->
                         <rect x="36.5" y="20" width="7" height="6" rx="2" fill="#E5B893"/>
                         <path d="M33.2 13.5 C33.2 8.8 36.2 6.8 40 6.8 C43.8 6.8 46.8 8.8 46.8 13.5 C46.8 18.2 44.2 21.8 40 21.8 C35.8 21.8 33.2 18.2 33.2 13.5 Z" fill="#F3C9A4" stroke="#854D0E" stroke-width="0.6"/>
                         <path d="M33.2 13 C33.2 8.2 36.2 6.4 40 6.4 C43.8 6.4 46.8 8.2 46.8 13 C46.2 11.2 45.2 10.2 44 10.2 L36 10.2 C34.8 10.2 33.8 11.2 33.2 13 Z" fill="#1E1B18"/>
-                        <ellipse cx="32.7" cy="14.5" rx="1" ry="2" fill="#E5B893"/>
-                        <ellipse cx="47.3" cy="14.5" rx="1" ry="2" fill="#E5B893"/>
-                        <path d="M35.5 13.2 Q37.2 12.6 38.6 13.3" stroke="#1E1B18" stroke-width="1" stroke-linecap="round"/>
-                        <path d="M41.4 13.3 Q42.8 12.6 44.5 13.2" stroke="#1E1B18" stroke-width="1" stroke-linecap="round"/>
-                        <circle cx="37.1" cy="14.4" r="0.85" fill="#1E1B18"/>
-                        <circle cx="42.9" cy="14.4" r="0.85" fill="#1E1B18"/>
-                        <path d="M39.5 16.5 L40 17.3 L40.6 16.5" stroke="#B47B56" stroke-width="0.8" fill="none" stroke-linecap="round"/>
-                        <path d="M38.2 19 Q40 19.6 41.8 19" stroke="#9A5B3A" stroke-width="0.9" fill="none" stroke-linecap="round"/>
-
-                        <!-- Large Golden Shield -->
+                        <!-- Golden Shield -->
                         <path d="M24 33.5 L40 28.5 L56 33.5 V46.5 C56 56.5 40 64 40 64 C40 64 24 56.5 24 46.5 V33.5 Z" fill="url(#goldShieldGrad)" stroke="url(#goldRimGrad)" stroke-width="2.2" stroke-linejoin="round"/>
-                        <path d="M26.8 35.4 L40 31.3 L53.2 35.4 V46 C53.2 54.2 40 60.8 40 60.8 C40 60.8 26.8 54.2 26.8 46 V35.4 Z" fill="none" stroke="#FEF9C3" stroke-width="0.9" opacity="0.85"/>
-
-                        <!-- Royal Thai Army Emblem Silhouette on Shield -->
-                        <g fill="#FEF08A" stroke="#92400E" stroke-width="0.6">
-                            <path d="M40 35.5 L41.4 39.5 L38.6 39.5 Z"/>
-                            <circle cx="40" cy="41.2" r="2.2"/>
-                            <path d="M34 44.5 C36.5 43.2 43.5 43.2 46 44.5 C44 46.2 36 46.2 34 44.5 Z"/>
-                            <circle cx="40" cy="47.8" r="3.4" fill="#FACC15"/>
-                            <path d="M33.5 52.5 Q40 54.8 46.5 52.5 L45.5 54.5 Q40 56.5 34.5 54.5 Z"/>
-                        </g>
-
-                        <!-- Soldier Hands Gripping Top Edges of Shield -->
-                        <g fill="#F3C9A4" stroke="#78350F" stroke-width="0.8">
-                            <rect x="21.5" y="30.5" width="6.5" height="4.8" rx="2.2" transform="rotate(-15 21.5 30.5)"/>
-                            <line x1="23.5" y1="30.2" x2="24.2" y2="34.2" stroke="#9A5B3A" stroke-width="0.7"/>
-                            <line x1="25.5" y1="29.8" x2="26.2" y2="33.8" stroke="#9A5B3A" stroke-width="0.7"/>
-                            <rect x="52" y="29" width="6.5" height="4.8" rx="2.2" transform="rotate(15 52 29)"/>
-                            <line x1="54.2" y1="29.8" x2="53.5" y2="33.8" stroke="#9A5B3A" stroke-width="0.7"/>
-                            <line x1="56.2" y1="30.2" x2="55.5" y2="34.2" stroke="#9A5B3A" stroke-width="0.7"/>
-                        </g>
+                        <circle cx="40" cy="46" r="4.2" fill="#FEF08A" stroke="#92400E" stroke-width="0.8"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="px-2 py-0.5 rounded-md bg-crimson-600 text-white text-[11px] sm:text-xs font-bold tracking-wide">ฝธก./กพ.พัน.ซบร.บ.ทบ.</span>
+                        <span class="px-2 py-0.5 rounded-md bg-crimson-600 text-white text-[11px] font-bold tracking-wide">ฝธก./กพ.พัน.ซบร.บ.ทบ.</span>
                         <span id="connection-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-black border border-crimson-300">
                             <span class="w-2 h-2 rounded-full bg-crimson-600"></span>
                             <span>โหมดในเครื่อง</span>
                         </span>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300" title="เข้ารหัส SHA-256 และป้องกันการแทรกแซง">
-                            <i class="fa-solid fa-shield-halved text-emerald-600"></i>
-                            <span class="hidden sm:inline">ระบบป้องกันความปลอดภัย</span>
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300" title="เข้ารหัส SHA-256 และป้องกันการแทรกแซง">
+                            <i class="fa-solid fa-shield-halved text-xs"></i>
                         </span>
                     </div>
-                    <h1 class="text-sm sm:text-base xl:text-lg font-bold text-black leading-snug lg:whitespace-nowrap mt-0.5">ระบบประเมินคัดเลือกกำลังพลดีเด่นประจำเดือน</h1>
+                    <h1 class="text-xs sm:text-base xl:text-lg font-bold text-black truncate mt-0.5">ระบบประเมินคัดเลือกกำลังพลดีเด่นประจำเดือน</h1>
                 </div>
             </div>
 
             <!-- Desktop Navigation Tabs -->
-            <nav class="hidden lg:flex items-center gap-1 bg-crimson-50 p-1.5 rounded-2xl border border-crimson-200 shrink-0">
-                <button type="button" onclick="switchTab('form')" id="tab-btn-form" class="nav-tab-btn px-3 py-2 rounded-xl text-xs xl:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-crimson-600 text-white shadow-sm">
+            <nav class="hidden lg:flex items-center gap-1 bg-crimson-50 p-1 rounded-2xl border border-crimson-200 shrink-0">
+                <button type="button" onclick="switchTab('form')" id="tab-btn-form" class="nav-tab-btn px-3 py-2 rounded-xl text-xs xl:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 bg-crimson-600 text-white shadow-sm">
                     <i class="fa-solid fa-file-pen"></i>
                     <span>กรอกแบบประเมิน</span>
                 </button>
-                <button type="button" onclick="requestProtectedTab('monthly')" id="tab-btn-monthly" class="nav-tab-btn px-3 py-2 rounded-xl text-xs xl:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap text-black hover:bg-white">
+                <button type="button" onclick="requestProtectedTab('monthly')" id="tab-btn-monthly" class="nav-tab-btn px-3 py-2 rounded-xl text-xs xl:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 text-black hover:bg-white">
                     <i class="fa-solid fa-trophy text-amber-500"></i>
                     <span>ผลกำลังพลรายเดือน</span>
                     <i id="lock-icon-monthly" class="fa-solid fa-lock text-xs text-crimson-600"></i>
                 </button>
-                <button type="button" onclick="requestProtectedTab('dashboard')" id="tab-btn-dashboard" class="nav-tab-btn px-3 py-2 rounded-xl text-xs xl:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap text-black hover:bg-white">
+                <button type="button" onclick="requestProtectedTab('dashboard')" id="tab-btn-dashboard" class="nav-tab-btn px-3 py-2 rounded-xl text-xs xl:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 text-black hover:bg-white">
                     <i class="fa-solid fa-chart-pie text-crimson-600"></i>
                     <span>ติดตามผล (ส่วนกลาง)</span>
-                    <span id="nav-count-badge" class="px-2 py-0.5 text-xs rounded-full bg-crimson-100 text-black font-bold border border-crimson-300">0</span>
+                    <span id="nav-count-badge" class="px-1.5 py-0.5 text-xs rounded-full bg-crimson-100 text-black font-bold border border-crimson-300">0</span>
                     <i id="lock-icon-dashboard" class="fa-solid fa-lock text-xs text-crimson-600"></i>
                 </button>
-                <button type="button" onclick="requestProtectedTab('setup')" id="tab-btn-setup" class="nav-tab-btn px-3 py-2 rounded-xl text-xs xl:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap text-black hover:bg-white">
+                <button type="button" onclick="requestProtectedTab('setup')" id="tab-btn-setup" class="nav-tab-btn px-3 py-2 rounded-xl text-xs xl:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 text-black hover:bg-white">
                     <i class="fa-solid fa-gear text-crimson-600"></i>
                     <span>ตั้งค่า</span>
                     <i id="lock-icon-setup" class="fa-solid fa-lock text-xs text-crimson-600"></i>
@@ -418,16 +368,13 @@
                 </div>
 
                 <!-- Sub-Unit Live Submission Status Indicator -->
-                <div id="subunit-live-status-box" class="mt-4 pt-3 border-t border-crimson-100">
-                    <!-- Rendered dynamically by renderSubUnitLiveStatus() -->
-                </div>
+                <div id="subunit-live-status-box" class="mt-4 pt-3 border-t border-crimson-100"></div>
             </div>
 
             <!-- ================================================================= -->
-            <!-- OFFICIAL EVALUATION PAPER FORM (EXACT TEMPLATE - DO NOT ALTER)    -->
+            <!-- OFFICIAL EVALUATION PAPER FORM                                    -->
             <!-- ================================================================= -->
             <form id="evaluation-form" onsubmit="handleFormSubmit(event)" class="official-paper rounded-xl shadow-md overflow-hidden">
-                <!-- Document Title Header -->
                 <div class="bg-white border-b-2 border-formblue-900 px-3 py-4 text-center">
                     <h2 class="text-lg sm:text-xl font-bold text-formblue-900">
                         แบบประเมินคัดเลือกกำลังพลดีเด่นประจำเดือน (<span id="paper-category-title">นายทหารสัญญาบัตร</span>)
@@ -692,7 +639,6 @@
         <!-- TAB 3: CENTRAL DASHBOARD & TRACKING (ADMIN PROTECTED)                 -->
         <!-- ===================================================================== -->
         <section id="view-dashboard" class="hidden space-y-4">
-            <!-- Top Control & Summary Stats -->
             <div class="bg-white border-2 border-crimson-600 rounded-2xl p-4 sm:p-5 shadow-sm">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-crimson-100">
                     <div>
@@ -705,6 +651,9 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <select id="dashboard-month-filter" onchange="syncSelectedMonth(this.value)" class="rounded-xl border-2 border-crimson-300 px-3 py-2 text-xs sm:text-sm font-bold text-black bg-white">
                         </select>
+                        <button type="button" onclick="syncFromGoogleSheets(false)" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                            <i class="fa-solid fa-rotate mr-1"></i>ดึงข้อมูลล่าสุด
+                        </button>
                         <button type="button" onclick="loadDemoData()" class="px-3 py-2 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-black border border-crimson-300 text-xs font-bold transition">
                             <i class="fa-solid fa-wand-magic-sparkles text-crimson-600 mr-1"></i>ข้อมูลตัวอย่าง
                         </button>
@@ -720,9 +669,7 @@
                         <h3 class="text-sm sm:text-base font-bold text-black">สถานะการส่งแบบประเมินรายหน่วยงานย่อย</h3>
                         <button type="button" onclick="resetUnitFilter()" class="text-xs font-bold text-crimson-600 underline">แสดงทุกหน่วยงาน</button>
                     </div>
-                    <div id="unit-status-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        <!-- Rendered dynamically -->
-                    </div>
+                    <div id="unit-status-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
                 </div>
             </div>
 
@@ -751,7 +698,7 @@
                         </button>
                         <button type="button" onclick="exportExcelA4()" class="px-3.5 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
                             <i class="fa-solid fa-file-excel"></i>
-                            <span>Export Excel (A4)</span>
+                            <span>Export Excel (.xlsx)</span>
                         </button>
                     </div>
                 </div>
@@ -787,7 +734,7 @@
                             <i class="fa-solid fa-users-gear text-crimson-600"></i>
                             <span>จัดการรายชื่อหน่วยงานย่อยและกำหนดรหัสผ่าน</span>
                         </h2>
-                        <p class="text-xs text-black/75">เพิ่ม/ลบหน่วยงานย่อย และตั้งรหัสผ่านเฉพาะของแต่ละหน่วย (รหัสผ่านถูกเข้ารหัส SHA-256 เพื่อความปลอดภัย)</p>
+                        <p class="text-xs text-black/75">เพิ่ม/ลบหน่วยงานย่อย และกดปุ่มรูปดวงตาเพื่อดูหรือคัดลอกรหัสผ่านของแต่ละหน่วย</p>
                     </div>
                 </div>
 
@@ -800,7 +747,7 @@
                     </button>
                 </div>
 
-                <!-- Sub-Units List Table -->
+                <!-- Sub-Units List Table (Includes Current Passcode View/Copy Column) -->
                 <div class="overflow-x-auto border border-crimson-200 rounded-xl">
                     <table class="w-full text-left border-collapse min-w-[640px]">
                         <thead>
@@ -826,7 +773,7 @@
                         <i class="fa-solid fa-key text-crimson-600"></i>
                         <span>ตั้งรหัสผ่านส่วนกลาง (ฝธก./กพ.ฯ)</span>
                     </h3>
-                    <p class="text-xs text-black/80">ใช้สำหรับปลดล็อกดูหน้าผลกำลังพลรายเดือน, หน้าติดตามผลส่วนกลาง และหน้าตั้งค่า (รหัสผ่านถูกเข้ารหัส SHA-256 และล็อกอัตโนมัติหากกรอกผิดเกิน 5 ครั้ง)</p>
+                    <p class="text-xs text-black/80">ใช้สำหรับปลดล็อกดูผลกำลังพลรายเดือน, หน้าติดตามผลส่วนกลาง และหน้าตั้งค่า (เข้ารหัส SHA-256)</p>
                     <div class="flex gap-2">
                         <input type="password" id="new-admin-passcode" maxlength="32" placeholder="กรอกรหัสผ่านส่วนกลางใหม่ (อย่างน้อย 4 ตัว)" class="flex-1 rounded-xl border-2 border-crimson-200 px-3 py-2.5 text-sm font-bold text-black">
                         <button type="button" onclick="saveAdminPasscode()" class="px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-sm font-bold">บันทึก</button>
@@ -844,25 +791,66 @@
                         <i class="fa-solid fa-cloud-arrow-up text-crimson-600"></i>
                         <span>เชื่อมต่อฐานข้อมูล Google Sheets (ออนไลน์)</span>
                     </h3>
-                    <p class="text-xs text-black/80">วางลิงก์ Web App URL (HTTPS เท่านั้น) จาก Google Apps Script เพื่อส่งข้อมูลเข้า Google Sheets อัตโนมัติ</p>
+                    <p class="text-xs text-black/80">วางลิงก์ Web App URL (HTTPS เท่านั้น) จาก Google Apps Script เพื่อส่งข้อมูลและซิงค์หน่วยงานข้ามเครื่องอัตโนมัติ</p>
                     <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border-2 border-crimson-200 px-3 py-2.5 text-xs sm:text-sm text-black">
-                    <div class="flex gap-2">
-                        <button type="button" onclick="saveGasUrl()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">บันทึกการเชื่อมต่อ</button>
-                        <button type="button" onclick="syncFromGoogleSheets()" class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold" title="ดึงข้อมูลล่าสุดจาก Google Sheets">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="saveGasUrl()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">บันทึกการเชื่อมต่อ</button>
+                        <button type="button" onclick="syncFromGoogleSheets(false)" class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold" title="ดึงข้อมูลล่าสุดจาก Google Sheets">
                             <i class="fa-solid fa-rotate mr-1"></i>ซิงค์ข้อมูล
+                        </button>
+                        <button type="button" onclick="copyBoundShareLink()" class="px-3 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-black text-xs font-bold" title="คัดลอกลิงก์ที่ผูกรวมฐานข้อมูล Google Sheets พร้อมแชร์">
+                            <i class="fa-solid fa-share-nodes mr-1"></i>คัดลอกลิงก์แชร์
                         </button>
                         <button type="button" onclick="clearGasUrl()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-black text-xs font-bold">ยกเลิก</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Google Apps Script API Code Box (Hardened with Server-Side Validation & Formula Sanitization) -->
+            <!-- QR Code Generator Card -->
+            <div class="bg-white border-2 border-crimson-600 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                <div class="border-b border-crimson-100 pb-3">
+                    <h3 class="text-base sm:text-lg font-bold text-black flex items-center gap-2">
+                        <i class="fa-solid fa-qrcode text-crimson-600"></i>
+                        <span>สร้าง QR Code สำหรับเข้าใช้งานระบบประเมินกำลังพลดีเด่น</span>
+                    </h3>
+                    <p class="text-xs text-black/80">QR Code จะผูกรวมการเชื่อมต่อ Google Sheets อัตโนมัติ สามารถดาวน์โหลดรูปภาพหรือสั่งพิมพ์แจกจ่ายให้หน่วยงานย่อยสแกนส่งข้อมูลได้ทันที</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                    <div class="md:col-span-2 space-y-3">
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-black mb-1">ลิงก์ URL ของระบบประเมินกำลังพลดีเด่น (ผูกรวมฐานข้อมูล Google Sheets อัตโนมัติ):</label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="url" id="system-qr-url-input" oninput="generateSystemQrCode()" placeholder="วางลิงก์ https://... ของระบบที่นี่" class="flex-1 rounded-xl border-2 border-crimson-200 focus:border-crimson-600 px-3 py-2.5 text-xs sm:text-sm font-bold text-black bg-white">
+                                <button type="button" onclick="useCurrentPageUrlForQr()" class="px-3.5 py-2.5 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-black border border-crimson-300 text-xs font-bold shrink-0">
+                                    <i class="fa-solid fa-link text-crimson-600 mr-1"></i>ใช้ลิงก์พร้อมซิงค์
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button type="button" onclick="downloadSystemQrPng()" class="px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-download"></i>
+                                <span>บันทึกรูป QR Code (.png)</span>
+                            </button>
+                            <button type="button" onclick="printSystemQrPoster()" class="px-4 py-2.5 rounded-xl bg-white border-2 border-crimson-600 text-black hover:bg-crimson-50 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-print text-crimson-600"></i>
+                                <span>พิมพ์ใบปะประกาศ QR Code (A4)</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-crimson-200 bg-crimson-50/40">
+                        <div id="system-qrcode-preview" class="bg-white p-3 rounded-xl border border-crimson-300 shadow-xs flex items-center justify-center min-w-[176px] min-h-[176px]"></div>
+                        <span class="text-[11px] font-bold text-black mt-2 text-center">สแกนเพื่อเข้าสู่ระบบประเมินฯ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Apps Script API Code Box -->
             <div class="bg-white border-2 border-crimson-600 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-crimson-100 pb-3">
                     <div>
                         <h3 class="text-base sm:text-lg font-bold text-black flex items-center gap-2">
                             <i class="fa-solid fa-code text-crimson-600"></i>
-                            <span>โค้ด API Google Apps Script (ฉบับป้องกันความปลอดภัย)</span>
+                            <span>โค้ด API Google Apps Script (ฉบับซิงค์ข้อมูลข้ามเครื่องอัตโนมัติ)</span>
                         </h3>
                         <p class="text-xs text-black/80">คัดลอกโค้ดนี้ไปวางในเมนู <b>ส่วนขยาย (Extensions) &gt; Apps Script</b> ของ Google Sheets แล้วกด Deploy เป็น Web App (สิทธิ์: ทุกคน / Anyone)</p>
                     </div>
@@ -872,13 +860,13 @@
                     </button>
                 </div>
                 <pre id="gas-script-code-box" class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl text-xs font-mono overflow-x-auto max-h-72 leading-relaxed select-all">// Google Apps Script API สำหรับระบบส่งข้อมูลแบบประเมินกำลังพลดีเด่น (ฝธก./กพ.พัน.ซบร.บ.ทบ.)
-// เวอร์ชันเสริมความปลอดภัย: ป้องกัน Formula Injection และตรวจสอบความถูกต้องของข้อมูลฝั่งเซิร์ฟเวอร์
+// เวอร์ชันซิงค์ส่วนกลางอัตโนมัติ: รองรับการส่งแบบประเมิน, ดึงข้อมูลรวม และซิงค์รายชื่อหน่วยงานย่อยข้ามเครื่อง
 const SHEET_NAME = 'Responses';
+const UNITS_SHEET_NAME = 'SubUnits';
 
 function sanitizeCell(val) {
   if (val === null || val === undefined) return '';
   let str = String(val).trim();
-  // ป้องกัน CSV / Excel Formula Injection (=, +, -, @)
   if (/^[=+\-@]/.test(str)) {
     str = "'" + str;
   }
@@ -894,13 +882,37 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    const data = JSON.parse(e.postData.contents);
+    const payload = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // กรณีบันทึก/อัปเดตรายชื่อหน่วยงานย่อยและรหัสผ่านของหน่วย
+    if (payload.action === 'sync_units' && Array.isArray(payload.subUnits)) {
+      let uSheet = ss.getSheetByName(UNITS_SHEET_NAME);
+      if (!uSheet) {
+        uSheet = ss.insertSheet(UNITS_SHEET_NAME);
+      }
+      uSheet.clear();
+      uSheet.appendRow(['ID', 'ชื่อหน่วยงานย่อย', 'PASS_HASH', 'PLAIN_PASS_ADMIN']);
+      uSheet.getRange(1, 1, 1, 4).setFontWeight('bold').setBackground('#991b1b').setFontColor('#ffffff');
+      payload.subUnits.forEach(function(u) {
+        uSheet.appendRow([
+          sanitizeCell(u.id),
+          sanitizeCell(u.name),
+          sanitizeCell(u.passHash),
+          sanitizeCell(u.plainPass || '')
+        ]);
+      });
+      return ContentService.createTextOutput(JSON.stringify({ status: 'success', action: 'sync_units' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // กรณีส่งหรือแก้ไขแบบประเมินกำลังพลดีเด่น
+    const data = payload;
     if (!data.id || !data.unitName || !data.nomineeName || !data.period) {
       return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Missing required fields' }))
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
     let sheet = ss.getSheetByName(SHEET_NAME);
     if (!sheet) {
       sheet = ss.insertSheet(SHEET_NAME);
@@ -966,22 +978,40 @@ function doGet(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ss.getSheetByName(SHEET_NAME);
-    if (!sheet) {
-      return ContentService.createTextOutput(JSON.stringify({ status: 'success', records: [] }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-    const rows = sheet.getDataRange().getValues();
     const records = [];
-    for (let i = 1; i < rows.length; i++) {
-      const rawJson = rows[i][21];
-      if (rawJson) {
-        try {
-          records.push(JSON.parse(rawJson));
-        } catch (parseErr) {}
+    if (sheet) {
+      const rows = sheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        const rawJson = rows[i][21];
+        if (rawJson) {
+          try {
+            records.push(JSON.parse(rawJson));
+          } catch (parseErr) {}
+        }
       }
     }
-    return ContentService.createTextOutput(JSON.stringify({ status: 'success', records: records }))
-      .setMimeType(ContentService.MimeType.JSON);
+
+    const uSheet = ss.getSheetByName(UNITS_SHEET_NAME);
+    const subUnits = [];
+    if (uSheet) {
+      const uRows = uSheet.getDataRange().getValues();
+      for (let j = 1; j < uRows.length; j++) {
+        if (uRows[j][0] && uRows[j][1] && uRows[j][2]) {
+          subUnits.push({
+            id: String(uRows[j][0]),
+            name: String(uRows[j][1]),
+            passHash: String(uRows[j][2]),
+            plainPass: String(uRows[j][3] || '')
+          });
+        }
+      }
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'success',
+      records: records,
+      subUnits: subUnits
+    })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Server error' }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -992,10 +1022,10 @@ function doGet(e) {
 
     </main>
 
-    <!-- Direct Print & PDF Sheet Overlay (Works reliably on Mobile, iPad, and Laptop) -->
+    <!-- Direct Print & PDF Sheet Overlay -->
     <div id="direct-print-area" class="hidden fixed inset-0 z-50 bg-white overflow-y-auto font-sarabun"></div>
 
-    <!-- Mobile & Tablet Sticky Bottom Navigation (White/Red Theme with Deep Yellow Icons) -->
+    <!-- Mobile & Tablet Sticky Bottom Navigation -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-crimson-600 z-30 px-1.5 py-1.5 shadow-lg no-print">
         <div class="grid grid-cols-4 gap-1.5 max-w-xl mx-auto">
             <button type="button" onclick="switchTab('form')" id="mobile-tab-form" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl bg-crimson-600 text-white border border-crimson-700 shadow-xs font-bold text-[11px]">
@@ -1052,7 +1082,7 @@ function doGet(e) {
         </div>
     </div>
 
-    <!-- 2. Official Summary Record Document Modal (แบบบันทึกสรุปผล) -->
+    <!-- 2. Official Summary Record Document Modal -->
     <div id="summary-doc-modal" onclick="if(event.target===this) closeSummaryDocModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center p-2 sm:p-4 z-50">
         <div class="bg-white rounded-2xl border-2 border-crimson-600 max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="bg-crimson-600 text-white px-4 py-3 flex items-center justify-between gap-2 no-print">
@@ -1062,7 +1092,7 @@ function doGet(e) {
                         <i class="fa-solid fa-print text-crimson-600 mr-1"></i>พิมพ์บันทึกสรุปผล
                     </button>
                     <button type="button" onclick="exportExcelA4()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm">
-                        <i class="fa-solid fa-file-excel mr-1"></i>โหลด Excel (A4)
+                        <i class="fa-solid fa-file-excel mr-1"></i>โหลด Excel (.xlsx)
                     </button>
                     <button type="button" onclick="closeSummaryDocModal()" class="w-8 h-8 rounded-xl bg-crimson-800 text-white font-bold">
                         <i class="fa-solid fa-xmark"></i>
@@ -1084,7 +1114,7 @@ function doGet(e) {
         </div>
     </div>
 
-    <!-- 4. Admin Passcode Modal (No Passcode Hint on Error + Brute-Force Protection) -->
+    <!-- 4. Admin Passcode Modal -->
     <div id="admin-auth-modal" onclick="if(event.target===this) closeAdminAuthModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center p-4 z-50 no-print">
         <div class="bg-white rounded-2xl border-2 border-crimson-600 max-w-sm w-full p-5 shadow-2xl space-y-4">
             <div class="text-center">
@@ -1118,7 +1148,7 @@ function doGet(e) {
         </div>
     </div>
 
-    <!-- 6. Confirm Delete Single Record Modal (Admin) -->
+    <!-- 6. Confirm Delete Single Record Modal -->
     <div id="confirm-delete-record-modal" onclick="if(event.target===this) closeConfirmDeleteRecordModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center p-4 z-50 no-print">
         <div class="bg-white rounded-2xl border-2 border-crimson-600 max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
             <div class="w-12 h-12 rounded-full bg-crimson-100 text-crimson-600 mx-auto flex items-center justify-center text-xl">
@@ -1140,13 +1170,51 @@ function doGet(e) {
         // =========================================================================
         // 1. SECURITY & CRYPTOGRAPHY HELPERS (SHA-256 HASHING + RATE LIMITING)
         // =========================================================================
+        // ใส่ลิงก์ Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) ด้านล่างนี้
+        // เพื่อให้ทุกเครื่องที่เปิดลิงก์เว็บไซต์เชื่อมต่อฐานข้อมูล Google Sheets อัตโนมัติทันที
+        const DEFAULT_GAS_URL = '';
+
         const STORAGE_KEY = 'rta_aviation_outstanding_records_v4';
         const UNITS_KEY = 'rta_aviation_subunits_hashed_v4';
         const ADMIN_HASH_KEY = 'rta_aviation_admin_hash_v4';
         const GAS_URL_KEY = 'rta_aviation_gas_url_v4';
         const SAVED_SUMMARY_KEY = 'rta_aviation_saved_summary_v4';
         const AUTH_ATTEMPTS_KEY = 'rta_aviation_auth_attempts_v4';
+        const SYSTEM_QR_URL_KEY = 'rta_aviation_system_qr_url_v4';
         const SECURITY_SALT = 'RTA_AVIATION_ZBR_2569_SECURE_SALT_';
+
+        function getActiveGasUrl() {
+            const saved = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+            if (saved.startsWith('https://script.google.com/')) return saved;
+            if (DEFAULT_GAS_URL && DEFAULT_GAS_URL.startsWith('https://script.google.com/')) return DEFAULT_GAS_URL;
+            return '';
+        }
+
+        function applyGasUrlFromQueryParam() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const gasParam = (params.get('gas') || '').trim();
+                if (gasParam && gasParam.startsWith('https://script.google.com/')) {
+                    localStorage.setItem(GAS_URL_KEY, gasParam);
+                }
+            } catch (e) {}
+        }
+
+        function buildShareableBoundUrl(baseUrlInput) {
+            const activeGas = getActiveGasUrl();
+            let targetBase = (baseUrlInput || '').trim();
+            if (!targetBase || !targetBase.startsWith('http')) {
+                targetBase = window.location.origin + window.location.pathname;
+            }
+            if (!activeGas) return targetBase;
+            try {
+                const urlObj = new URL(targetBase);
+                urlObj.searchParams.set('gas', activeGas);
+                return urlObj.toString();
+            } catch (e) {
+                return targetBase;
+            }
+        }
 
         async function computePasscodeHash(rawPasscode) {
             const text = SECURITY_SALT + String(rawPasscode || '').trim();
@@ -1291,10 +1359,6 @@ function doGet(e) {
         // 3. AUTO 12-MONTH GENERATOR & DROPDOWN SYNC
         // =========================================================================
         const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-        const THAI_MONTHS_FULL = [
-            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
-        ];
         const MILITARY_RANKS = ['พ.อ.', 'พ.ท.', 'พ.ต.', 'ร.อ.', 'ร.ท.', 'ร.ต.', 'จ.ส.อ.', 'จ.ส.ท.', 'จ.ส.ต.', 'ส.อ.', 'ส.ท.', 'ส.ต.'];
 
         function syncNomineeFullName() {
@@ -1415,7 +1479,6 @@ function doGet(e) {
                 return;
             }
 
-            // Support ISO format YYYY-MM-DD (legacy records)
             const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
             if (isoMatch) {
                 const beYear = String(parseInt(isoMatch[1], 10) + 543);
@@ -1427,7 +1490,6 @@ function doGet(e) {
                 return;
             }
 
-            // Support Thai formatted string e.g. "10 ธ.ค. 2569"
             const parts = dateStr.trim().split(/\s+/);
             if (parts.length === 3) {
                 const dVal = String(parseInt(parts[0], 10)).padStart(2, '0');
@@ -1502,9 +1564,9 @@ function doGet(e) {
                 const btn = document.getElementById(`tab-btn-${v}`);
                 if (btn) {
                     if (v === tabName) {
-                        btn.className = 'nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-crimson-600 text-white shadow-sm';
+                        btn.className = 'nav-tab-btn px-3 py-2 rounded-xl text-xs xl:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 bg-crimson-600 text-white shadow-sm';
                     } else {
-                        btn.className = 'nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-black hover:bg-white';
+                        btn.className = 'nav-tab-btn px-3 py-2 rounded-xl text-xs xl:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 text-black hover:bg-white';
                     }
                 }
 
@@ -1527,9 +1589,18 @@ function doGet(e) {
                 }
             });
 
-            if (tabName === 'monthly') renderMonthlyView();
-            if (tabName === 'dashboard') renderDashboard();
-            if (tabName === 'setup') renderSetupUnitsTable();
+            if (tabName === 'monthly') {
+                renderMonthlyView();
+                syncFromGoogleSheets(true);
+            }
+            if (tabName === 'dashboard') {
+                renderDashboard();
+                syncFromGoogleSheets(true);
+            }
+            if (tabName === 'setup') {
+                renderSetupUnitsTable();
+                initSystemQrGenerator();
+            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1798,14 +1869,17 @@ function doGet(e) {
             if (!isAdminUnlocked) return;
             const unit = subUnits.find(u => u.id === unitId);
             if (!unit || !unit.plainPass) return;
+            fallbackCopyText(unit.plainPass, unit.name);
+        }
 
+        function fallbackCopyText(text, label) {
             const temp = document.createElement('textarea');
-            temp.value = unit.plainPass;
+            temp.value = text;
             document.body.appendChild(temp);
             temp.select();
             document.execCommand('copy');
             document.body.removeChild(temp);
-            showToast(`คัดลอกรหัสผ่านของ "${unit.name}" แล้ว`, 'success');
+            showToast(`คัดลอกข้อมูลของ "${label}" เรียบร้อยแล้ว`, 'success');
         }
 
         async function addSubUnit() {
@@ -1825,6 +1899,7 @@ function doGet(e) {
             const passHash = await computePasscodeHash(passcode);
             subUnits.push({ id: 'U-' + Date.now(), name, passHash, plainPass: passcode });
             localStorage.setItem(UNITS_KEY, JSON.stringify(subUnits));
+            syncSubUnitsToGoogleSheets();
             nameInput.value = '';
             passInput.value = '';
             renderUnitSelectDropdown();
@@ -1845,6 +1920,7 @@ function doGet(e) {
             unit.passHash = await computePasscodeHash(newPass);
             unit.plainPass = newPass;
             localStorage.setItem(UNITS_KEY, JSON.stringify(subUnits));
+            syncSubUnitsToGoogleSheets();
             inputEl.value = '';
             renderSetupUnitsTable();
             showToast(`อัปเดตรหัสผ่านของ "${unit.name}" เรียบร้อยแล้ว`, 'success');
@@ -1858,6 +1934,7 @@ function doGet(e) {
             }
             subUnits = subUnits.filter(u => u.id !== unitId);
             localStorage.setItem(UNITS_KEY, JSON.stringify(subUnits));
+            syncSubUnitsToGoogleSheets();
             renderUnitSelectDropdown();
             renderSetupUnitsTable();
             showToast('ลบหน่วยงานย่อยเรียบร้อยแล้ว', 'info');
@@ -2093,14 +2170,28 @@ function doGet(e) {
         }
 
         function sendToGoogleSheetsIfConfigured(payload) {
-            const gasUrl = localStorage.getItem(GAS_URL_KEY);
-            if (!gasUrl || !gasUrl.startsWith('https://')) return;
+            const gasUrl = getActiveGasUrl();
+            if (!gasUrl) return;
             fetch(gasUrl, {
                 method: 'POST',
                 mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(payload)
             }).catch(err => console.warn('Google Sheets sync warning:', err));
+        }
+
+        function syncSubUnitsToGoogleSheets() {
+            const gasUrl = getActiveGasUrl();
+            if (!gasUrl) return;
+            fetch(gasUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'sync_units',
+                    subUnits: subUnits
+                })
+            }).catch(err => console.warn('Sub-units sync warning:', err));
         }
 
         function resetFormInputs() {
@@ -2153,6 +2244,10 @@ function doGet(e) {
             }
 
             resetAuthAttempts();
+            if (getActiveGasUrl()) {
+                await syncFromGoogleSheets(true);
+            }
+
             const unitRecords = records.filter(r => r.unitName === unitName);
             const body = document.getElementById('unit-history-body');
 
@@ -2399,7 +2494,7 @@ function doGet(e) {
                                     <i class="fa-solid fa-magnifying-glass mr-1"></i>${filterUnit === u.name ? 'กำลังแสดงผลหน่วยนี้' : 'ดูผลหน่วยนี้'}
                                 </button>
                                 <button type="button" onclick="exportExcelByUnitId('${u.id}')" class="py-2 px-2.5 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold" title="ดาวน์โหลดแบบประเมินของหน่วยนี้">
-                                    <i class="fa-solid fa-download mr-1"></i>โหลด Excel
+                                    <i class="fa-solid fa-download mr-1"></i>Excel
                                 </button>
                             </div>
                         </div>
@@ -2594,7 +2689,7 @@ function doGet(e) {
         }
 
         // =========================================================================
-        // 10. INDIVIDUAL EVALUATION FORM MODAL, DIRECT PRINT, PDF & EXCEL A4
+        // 10. INDIVIDUAL EVALUATION FORM MODAL, DIRECT PRINT, PDF & EXCEL (.XLSX)
         // =========================================================================
         function openDetailModal(recordId) {
             const r = records.find(item => item.id === recordId);
@@ -2768,18 +2863,7 @@ function doGet(e) {
             if (!r) return;
             const html = buildOfficialSingleFormHTML(r);
             const fileBaseName = sanitizeFilename(r.nomineeName || 'กำลังพลดีเด่น');
-            const area = document.getElementById('direct-print-area');
-            area.innerHTML = `
-                <div class="no-print sticky top-0 z-10 bg-crimson-700 text-white px-4 py-3 flex items-center justify-between gap-2 shadow-md">
-                    <span class="font-bold text-xs sm:text-sm truncate"><i class="fa-solid fa-file-pdf mr-1.5"></i>กำลังสร้างไฟล์ PDF: ${escapeHtml(r.nomineeName)}</span>
-                    <button type="button" onclick="closeDirectPrintSheet()" class="px-3 py-1.5 rounded-xl bg-crimson-900 text-white font-bold text-xs sm:text-sm">ปิด</button>
-                </div>
-                <div id="direct-print-sheet" class="max-w-[210mm] mx-auto p-3 sm:p-6 bg-white">
-                    ${html}
-                </div>
-            `;
-            area.classList.remove('hidden');
-            downloadDirectSheetAsPdf(fileBaseName, true);
+            renderHtmlToA4Pdf(html, fileBaseName);
         }
 
         function printCurrentDraftForm() {
@@ -2859,151 +2943,163 @@ function doGet(e) {
         }
 
         function downloadDirectSheetAsPdf(fileBaseName, autoCloseAfter = false) {
-            const element = document.getElementById('direct-print-sheet');
-            if (!element) return;
+            const sourceEl = document.getElementById('direct-print-sheet');
+            if (!sourceEl) return;
+            renderHtmlToA4Pdf(sourceEl.innerHTML, fileBaseName, autoCloseAfter);
+        }
+
+        function renderHtmlToA4Pdf(innerHtml, fileBaseName, autoCloseAfter = false) {
             if (typeof html2pdf === 'undefined') {
                 window.print();
                 return;
             }
             showToast('กำลังสร้างไฟล์ PDF พอดี 1 หน้ากระดาษ A4...', 'info');
 
-            // สร้างกล่องเรนเดอร์ชั่วคราวชิดขอบซ้ายบน เพื่อป้องกันภาพถูกตัดขอบซ้าย (mx-auto offset bug)
-            const renderStage = document.createElement('div');
-            renderStage.style.position = 'fixed';
-            renderStage.style.left = '0';
-            renderStage.style.top = '0';
-            renderStage.style.width = '730px';
-            renderStage.style.background = '#ffffff';
-            renderStage.style.zIndex = '-1';
-            renderStage.style.padding = '0';
-            renderStage.style.margin = '0';
+            const backdrop = document.createElement('div');
+            backdrop.style.position = 'fixed';
+            backdrop.style.inset = '0';
+            backdrop.style.background = 'rgba(255, 255, 255, 0.98)';
+            backdrop.style.zIndex = '99998';
+            backdrop.style.overflow = 'auto';
 
-            const clonedSheet = element.cloneNode(true);
-            clonedSheet.className = 'bg-white';
-            clonedSheet.style.maxWidth = '730px';
-            clonedSheet.style.width = '730px';
-            clonedSheet.style.padding = '0';
-            clonedSheet.style.margin = '0';
+            const captureHost = document.createElement('div');
+            captureHost.style.position = 'relative';
+            captureHost.style.width = '730px';
+            captureHost.style.background = '#ffffff';
+            captureHost.style.color = '#0f172a';
+            captureHost.style.padding = '0';
+            captureHost.style.margin = '0';
+            captureHost.innerHTML = innerHtml;
 
-            renderStage.appendChild(clonedSheet);
-            document.body.appendChild(renderStage);
+            backdrop.appendChild(captureHost);
+            document.body.appendChild(backdrop);
 
             const finalFilename = `${sanitizeFilename(fileBaseName || 'แบบประเมินกำลังพลดีเด่น')}.pdf`;
 
             const opt = {
-                margin: [8, 8, 8, 8],
+                margin: [6, 8, 6, 8],
                 filename: finalFilename,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: {
                     scale: 2,
                     useCORS: true,
-                    width: 730,
-                    windowWidth: 730,
+                    backgroundColor: '#ffffff',
                     x: 0,
                     y: 0,
                     scrollX: 0,
-                    scrollY: 0
+                    scrollY: 0,
+                    width: 730,
+                    windowWidth: 730
                 },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
 
-            html2pdf().set(opt).from(clonedSheet).save().then(() => {
-                if (renderStage.parentNode) renderStage.parentNode.removeChild(renderStage);
-                if (autoCloseAfter) closeDirectPrintSheet();
-                showToast(`ดาวน์โหลดไฟล์ "${finalFilename}" เรียบร้อยแล้ว`, 'success');
-            }).catch(() => {
-                if (renderStage.parentNode) renderStage.parentNode.removeChild(renderStage);
-                if (autoCloseAfter) closeDirectPrintSheet();
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    html2pdf().set(opt).from(captureHost).save().then(() => {
+                        if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+                        if (autoCloseAfter) closeDirectPrintSheet();
+                        showToast(`ดาวน์โหลดไฟล์ "${finalFilename}" เรียบร้อยแล้ว`, 'success');
+                    }).catch(() => {
+                        if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+                        if (autoCloseAfter) closeDirectPrintSheet();
+                        showToast('เกิดข้อผิดพลาดในการสร้าง PDF กรุณากดปุ่ม "พิมพ์" แทน', 'error');
+                    });
+                }, 150);
             });
         }
 
         function exportSingleRecordExcelA4(recordId) {
             const r = records.find(item => item.id === recordId);
             if (!r) return;
-            const safeName = sanitizeFilename(r.nomineeName || 'กำลังพลดีเด่น');
-
-            if (typeof XLSX !== 'undefined') {
-                const gradeText = r.totalScore >= 90 ? 'ดีเยี่ยม'
-                    : r.totalScore >= 80 ? 'ดีมาก'
-                    : r.totalScore >= 70 ? 'ดี'
-                    : r.totalScore >= 60 ? 'ปานกลาง'
-                    : 'ต้องปรับปรุง';
-
-                const rows = [
-                    [`แบบประเมินคัดเลือกกำลังพลดีเด่นประจำเดือน (${r.personnelType})`],
-                    [`ประจำเดือน ${r.period} | สังกัดหน่วย: ${r.unitName}`],
-                    [],
-                    ['ส่วนที่ 1 : ข้อมูลผู้รับการประเมิน'],
-                    ['ยศ - ชื่อ - สกุล', r.nomineeName || '', 'ตำแหน่ง', r.nomineePosition || ''],
-                    ['สังกัด / ฝ่าย / แผนก', r.nomineeDept || '', 'วันที่บรรจุ', r.appointDate || '-'],
-                    ['ระยะเวลาปฏิบัติงาน', r.serviceDuration || '', 'ประวัติทางวินัย', r.disciplineHistory || ''],
-                    [],
-                    ['ส่วนที่ 2 : ตารางการประเมินผลการปฏิบัติงาน'],
-                    ['ลำดับ', 'หัวข้อและรายละเอียดตัวชี้วัด', 'คะแนนเต็ม', 'คะแนนที่ได้', 'หมายเหตุ / หลักฐาน']
-                ];
-
-                FORM_STRUCTURE.forEach((cat, cIdx) => {
-                    rows.push([cat.title]);
-                    cat.items.forEach(q => {
-                        rows.push([
-                            q.no,
-                            q.text,
-                            q.max,
-                            Number(r.scores?.[q.idx] ?? 0),
-                            r.remarks?.[q.idx] || ''
-                        ]);
-                    });
-                    rows.push(['', cat.sumLabel, cat.maxTotal, Number(r.catTotals?.[cIdx] ?? 0), '']);
-                });
-
-                rows.push(
-                    ['', 'รวมคะแนนทั้งสิ้น (คะแนนเต็ม 100 คะแนน)', 100, Number(r.totalScore) || 0, gradeText],
-                    [],
-                    ['ส่วนที่ 3 : ผลงานเด่นและเหตุผลประกอบการเสนอชื่อ'],
-                    ['1. ผลงานดีเด่นด้านการปฏิบัติหน้าที่หรือภารกิจสำคัญ', r.ach1 || '-'],
-                    ['2. ความคิดริเริ่มสร้างสรรค์ การพัฒนางาน หรือการแก้ไขปัญหาเฉพาะหน้า', r.ach2 || '-'],
-                    ['3. ความประพฤติ วินัย และคุณธรรมจริยธรรมที่เป็นแบบอย่างที่ดี', r.ach3 || '-'],
-                    [],
-                    ['ส่วนที่ 4 : ความเห็นและการรับรองของผู้บังคับบัญชาโดยตรง (ผู้ประเมิน)'],
-                    ['ความเห็นของผู้บังคับบัญชา', r.commanderOpinion || '-'],
-                    ['ผู้ประเมิน', r.recorderName || '', 'ตำแหน่งผู้ประเมิน', r.recorderPosition || ''],
-                    ['วันที่ประเมิน', r.evalDate || '']
-                );
-
-                const wb = XLSX.utils.book_new();
-                const ws = XLSX.utils.aoa_to_sheet(rows);
-                ws['!cols'] = [
-                    { wch: 16 },
-                    { wch: 52 },
-                    { wch: 14 },
-                    { wch: 16 },
-                    { wch: 32 }
-                ];
-                ws['!pageSetup'] = { paperSize: 9, orientation: 'portrait', fitToWidth: 1, fitToHeight: 1 };
-                const sheetName = escapeXmlText(`แบบประเมิน_${r.nomineeName || 'กำลังพล'}`).substring(0, 31) || 'แบบประเมิน';
-                XLSX.utils.book_append_sheet(wb, ws, sheetName);
-                XLSX.writeFile(wb, `${safeName}.xlsx`);
-                showToast(`ดาวน์โหลดไฟล์ "${safeName}.xlsx" เรียบร้อยแล้ว`, 'success');
+            if (typeof XLSX === 'undefined') {
+                showToast('กำลังโหลดโมดูล Excel กรุณาลองใหม่อีกครั้ง', 'error');
                 return;
             }
 
-            const formHtml = buildOfficialSingleFormHTML(r);
-            const sheetTitle = escapeXmlText(`แบบประเมิน_${r.nomineeName || 'กำลังพลดีเด่น'}`).substring(0, 31);
-            const excelDoc = `<?xml version="1.0" encoding="UTF-8"?>
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:x="urn:schemas-microsoft-com:office:excel"
-      xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
-      xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-    <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8">
-</head>
-<body>${formHtml}</body>
-</html>`;
-            triggerExcelDownload(excelDoc, `${safeName}.xls`);
+            const gradeText = r.totalScore >= 90 ? 'ดีเยี่ยม'
+                : r.totalScore >= 80 ? 'ดีมาก'
+                : r.totalScore >= 70 ? 'ดี'
+                : r.totalScore >= 60 ? 'ปานกลาง'
+                : 'ต้องปรับปรุง';
+
+            const aoa = [
+                [`แบบประเมินคัดเลือกกำลังพลดีเด่นประจำเดือน (${r.personnelType})`],
+                [`ประจำเดือน ${r.period} | สังกัดหน่วย: ${r.unitName}`],
+                [],
+                ['ส่วนที่ 1 : ข้อมูลผู้รับการประเมิน'],
+                ['ยศ - ชื่อ - สกุล', r.nomineeName || '-', '', 'ตำแหน่ง', r.nomineePosition || '-'],
+                ['สังกัด / ฝ่าย / แผนก', r.nomineeDept || '-', '', 'วันที่บรรจุ', r.appointDate || '-'],
+                ['ระยะเวลาปฏิบัติงาน', r.serviceDuration || '-', '', 'ประวัติทางวินัย', r.disciplineHistory || '-'],
+                [],
+                ['ส่วนที่ 2 : ตารางการประเมินผลการปฏิบัติงาน'],
+                ['ลำดับ', 'หัวข้อและรายละเอียดตัวชี้วัด', 'คะแนนเต็ม', 'คะแนนที่ได้', 'หมายเหตุ / หลักฐานเชิงประจักษ์']
+            ];
+
+            FORM_STRUCTURE.forEach((cat, cIdx) => {
+                aoa.push([cat.title, '', '', '', '']);
+                cat.items.forEach(q => {
+                    aoa.push([
+                        q.no,
+                        q.text,
+                        q.max,
+                        Number(r.scores?.[q.idx] ?? 0),
+                        r.remarks?.[q.idx] || ''
+                    ]);
+                });
+                aoa.push([
+                    cat.sumLabel,
+                    '',
+                    cat.maxTotal,
+                    Number(r.catTotals?.[cIdx] ?? 0),
+                    ''
+                ]);
+            });
+
+            aoa.push(
+                ['รวมคะแนนทั้งสิ้น (คะแนนเต็ม 100 คะแนน)', '', 100, Number(r.totalScore || 0), `ระดับ: ${gradeText}`],
+                [],
+                ['ส่วนที่ 3 : ผลงานเด่นและเหตุผลประกอบการเสนอชื่อ'],
+                ['1. ผลงานดีเด่นด้านการปฏิบัติหน้าที่', r.ach1 || '-'],
+                ['2. ความคิดริเริ่มสร้างสรรค์', r.ach2 || '-'],
+                ['3. ความประพฤติ วินัย และคุณธรรม', r.ach3 || '-'],
+                [],
+                ['ส่วนที่ 4 : ความเห็นและการรับรองของผู้บังคับบัญชาโดยตรง'],
+                ['ความเห็นของผู้บังคับบัญชา', r.commanderOpinion || '-'],
+                ['ผู้ประเมิน', r.recorderName || '-', '', 'ตำแหน่ง', r.recorderPosition || '-'],
+                ['วันที่ประเมิน', r.evalDate || '-']
+            );
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!cols'] = [
+                { wch: 16 },
+                { wch: 52 },
+                { wch: 14 },
+                { wch: 14 },
+                { wch: 32 }
+            ];
+            ws['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 4 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 4 } },
+                { s: { r: 3, c: 0 }, e: { r: 3, c: 4 } },
+                { s: { r: 8, c: 0 }, e: { r: 8, c: 4 } }
+            ];
+
+            const wb = XLSX.utils.book_new();
+            const safeSheetName = sanitizeFilename(r.nomineeName || 'แบบประเมิน').substring(0, 30) || 'แบบประเมิน';
+            XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
+
+            const fileName = `${sanitizeFilename(r.nomineeName || 'กำลังพลดีเด่น')}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            showToast(`ดาวน์โหลดไฟล์ "${fileName}" เรียบร้อยแล้ว`, 'success');
         }
 
         function exportExcelA4(specificUnitName = null) {
             if (!isAdminUnlocked) return;
+            if (typeof XLSX === 'undefined') {
+                showToast('กำลังโหลดโมดูล Excel กรุณาลองใหม่อีกครั้ง', 'error');
+                return;
+            }
             const selectedMonth = document.getElementById('dashboard-month-filter')?.value || MONTHS_LIST[0];
             const filterUnit = specificUnitName || document.getElementById('filter-unit')?.value || 'ALL';
             const filterType = specificUnitName ? 'ALL' : (document.getElementById('filter-type')?.value || 'ALL');
@@ -3017,113 +3113,65 @@ function doGet(e) {
                 return;
             }
 
-            const unitSuffix = filterUnit === 'ALL' ? 'ทุกหน่วย' : sanitizeFilename(filterUnit);
-            const filenameBase = `สรุปผลกำลังพลดีเด่น_${unitSuffix}_${sanitizeFilename(selectedMonth)}`;
+            const aoa = [
+                ['สรุปรายชื่อและผลคะแนนการคัดเลือกกำลังพลดีเด่น (ฝธก./กพ.พัน.ซบร.บ.ทบ.)'],
+                [`ประจำเดือน ${selectedMonth} | หน่วยงาน: ${filterUnit === 'ALL' ? 'ทุกหน่วยงานย่อย' : filterUnit}`],
+                [],
+                [
+                    'อันดับ', 'ยศ - ชื่อ - สกุล', 'ตำแหน่ง', 'ประเภทกำลังพล', 'สังกัดหน่วย',
+                    'หมวด 1 (30)', 'หมวด 2 (40)', 'หมวด 3 (20)', 'หมวด 4 (10)', 'คะแนนรวม (100)',
+                    'ระดับผลการประเมิน', 'ผลงานเด่น', 'ความเห็นผู้บังคับบัญชา'
+                ]
+            ];
 
-            if (typeof XLSX !== 'undefined') {
-                const sheetRows = [
-                    ['สรุปรายชื่อและผลคะแนนการคัดเลือกกำลังพลดีเด่น (ฝธก./กพ.พัน.ซบร.บ.ทบ.)'],
-                    [`ประจำเดือน ${selectedMonth} | หน่วยงาน: ${filterUnit === 'ALL' ? 'ทุกหน่วยงานย่อย' : filterUnit}`],
-                    [],
-                    [
-                        'อันดับ', 'ยศ - ชื่อ - สกุล', 'ตำแหน่ง', 'ประเภท', 'สังกัดหน่วย',
-                        'หมวด 1 (30)', 'หมวด 2 (40)', 'หมวด 3 (20)', 'หมวด 4 (10)',
-                        'รวม (100)', 'ระดับ', 'ผลงานเด่น', 'ความเห็นผู้บังคับบัญชา'
-                    ]
-                ];
-
-                list.forEach((r, i) => {
-                    const c = r.catTotals || [0, 0, 0, 0];
-                    const grade = r.totalScore >= 90 ? 'ดีเยี่ยม' : r.totalScore >= 80 ? 'ดีมาก' : r.totalScore >= 70 ? 'ดี' : r.totalScore >= 60 ? 'ปานกลาง' : 'ต้องปรับปรุง';
-                    sheetRows.push([
-                        i + 1,
-                        sanitizeExcelFormula(r.nomineeName),
-                        sanitizeExcelFormula(r.nomineePosition),
-                        sanitizeExcelFormula(r.personnelType),
-                        sanitizeExcelFormula(r.unitName),
-                        Number(c[0]) || 0,
-                        Number(c[1]) || 0,
-                        Number(c[2]) || 0,
-                        Number(c[3]) || 0,
-                        Number(r.totalScore) || 0,
-                        grade,
-                        sanitizeExcelFormula(r.achievementDesc || ''),
-                        sanitizeExcelFormula(r.commanderOpinion || '')
-                    ]);
-                });
-
-                const wb = XLSX.utils.book_new();
-                const ws = XLSX.utils.aoa_to_sheet(sheetRows);
-                ws['!cols'] = [
-                    { wch: 8 }, { wch: 24 }, { wch: 26 }, { wch: 20 }, { wch: 26 },
-                    { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 },
-                    { wch: 12 }, { wch: 36 }, { wch: 32 }
-                ];
-                ws['!pageSetup'] = { paperSize: 9, orientation: 'landscape', fitToWidth: 1, fitToHeight: 0 };
-                const sheetName = escapeXmlText(`สรุปผล_${selectedMonth}`).substring(0, 31) || 'สรุปผล';
-                XLSX.utils.book_append_sheet(wb, ws, sheetName);
-                XLSX.writeFile(wb, `${filenameBase}.xlsx`);
-                showToast(`ดาวน์โหลดไฟล์ "${filenameBase}.xlsx" เรียบร้อยแล้ว`, 'success');
-                return;
-            }
-
-            const rows = list.map((r, i) => {
+            list.forEach((r, i) => {
                 const c = r.catTotals || [0, 0, 0, 0];
                 const grade = r.totalScore >= 90 ? 'ดีเยี่ยม' : r.totalScore >= 80 ? 'ดีมาก' : r.totalScore >= 70 ? 'ดี' : r.totalScore >= 60 ? 'ปานกลาง' : 'ต้องปรับปรุง';
-                return `
-                    <tr>
-                        <td style="text-align:center;">${i + 1}</td>
-                        <td>${escapeHtml(sanitizeExcelFormula(r.nomineeName))}</td>
-                        <td>${escapeHtml(sanitizeExcelFormula(r.nomineePosition))}</td>
-                        <td>${escapeHtml(sanitizeExcelFormula(r.personnelType))}</td>
-                        <td>${escapeHtml(sanitizeExcelFormula(r.unitName))}</td>
-                        <td style="text-align:center;">${Number(c[0]) || 0}</td>
-                        <td style="text-align:center;">${Number(c[1]) || 0}</td>
-                        <td style="text-align:center;">${Number(c[2]) || 0}</td>
-                        <td style="text-align:center;">${Number(c[3]) || 0}</td>
-                        <td style="text-align:center;">${Number(r.totalScore) || 0}</td>
-                        <td style="text-align:center;">${escapeHtml(grade)}</td>
-                        <td>${escapeHtml(sanitizeExcelFormula(r.achievementDesc || ''))}</td>
-                        <td>${escapeHtml(sanitizeExcelFormula(r.commanderOpinion || ''))}</td>
-                    </tr>
-                `;
-            }).join('');
+                aoa.push([
+                    i + 1,
+                    sanitizeExcelFormula(r.nomineeName || ''),
+                    sanitizeExcelFormula(r.nomineePosition || ''),
+                    sanitizeExcelFormula(r.personnelType || ''),
+                    sanitizeExcelFormula(r.unitName || ''),
+                    Number(c[0]) || 0,
+                    Number(c[1]) || 0,
+                    Number(c[2]) || 0,
+                    Number(c[3]) || 0,
+                    Number(r.totalScore) || 0,
+                    grade,
+                    sanitizeExcelFormula(r.achievementDesc || ''),
+                    sanitizeExcelFormula(r.commanderOpinion || '')
+                ]);
+            });
 
-            const excelHtml = `<?xml version="1.0" encoding="UTF-8"?>
-<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8"></head>
-<body><table><tbody>${rows}</tbody></table></body>
-</html>`;
-            triggerExcelDownload(excelHtml, `${filenameBase}.xls`);
-        }
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!cols'] = [
+                { wch: 8 },
+                { wch: 26 },
+                { wch: 26 },
+                { wch: 22 },
+                { wch: 26 },
+                { wch: 12 },
+                { wch: 12 },
+                { wch: 12 },
+                { wch: 12 },
+                { wch: 15 },
+                { wch: 16 },
+                { wch: 40 },
+                { wch: 36 }
+            ];
+            ws['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 12 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 12 } }
+            ];
 
-        function escapeXmlText(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&apos;')
-                .replace(/[\\/?*[\]:]/g, ' ');
-        }
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'สรุปผลกำลังพลดีเด่น');
 
-        function triggerExcelDownload(htmlContent, filename) {
-            try {
-                const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
-                const blob = new Blob([bom, htmlContent], { type: 'application/vnd.ms-excel;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = filename;
-                a.rel = 'noopener noreferrer';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(url), 2500);
-                showToast(`ดาวน์โหลดไฟล์ "${filename}" เรียบร้อยแล้ว`, 'success');
-            } catch (err) {
-                showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ Excel กรุณาลองใหม่อีกครั้ง', 'error');
-            }
+            const unitSuffix = filterUnit === 'ALL' ? 'ทุกหน่วย' : sanitizeFilename(filterUnit);
+            const fileName = `สรุปผลกำลังพลดีเด่น_${unitSuffix}_${sanitizeFilename(selectedMonth)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            showToast(`ดาวน์โหลดไฟล์ "${fileName}" เรียบร้อยแล้ว`, 'success');
         }
 
         // =========================================================================
@@ -3132,13 +3180,15 @@ function doGet(e) {
         function saveGasUrl() {
             if (!isAdminUnlocked) return;
             const url = document.getElementById('gas-url-input').value.trim();
-            if (!url || !url.startsWith('https://')) {
-                showToast('กรุณากรอก Web App URL ที่ขึ้นต้นด้วย https:// เท่านั้น', 'error');
+            if (!url || !url.startsWith('https://script.google.com/')) {
+                showToast('กรุณากรอก Web App URL ของ Google Apps Script ที่ขึ้นต้นด้วย https://script.google.com/ เท่านั้น', 'error');
                 return;
             }
             localStorage.setItem(GAS_URL_KEY, url);
             updateConnectionBadge();
-            showToast('บันทึกการเชื่อมต่อ Google Sheets เรียบร้อยแล้ว', 'success');
+            syncSubUnitsToGoogleSheets();
+            initSystemQrGenerator();
+            showToast('บันทึกการเชื่อมต่อและส่งรายชื่อหน่วยงานเข้า Google Sheets เรียบร้อยแล้ว', 'success');
         }
 
         function clearGasUrl() {
@@ -3149,40 +3199,66 @@ function doGet(e) {
             showToast('ยกเลิกการเชื่อมต่อ Google Sheets แล้ว (สลับเป็นโหมดในเครื่อง)', 'info');
         }
 
-        async function syncFromGoogleSheets() {
-            if (!isAdminUnlocked) return;
-            const gasUrl = localStorage.getItem(GAS_URL_KEY);
-            if (!gasUrl || !gasUrl.startsWith('https://')) {
-                showToast('กรุณาบันทึก Web App URL ของ Google Sheets ก่อนซิงค์ข้อมูล', 'error');
+        function copyBoundShareLink() {
+            const qrInputUrl = document.getElementById('system-qr-url-input')?.value || '';
+            const boundUrl = buildShareableBoundUrl(qrInputUrl);
+            if (!getActiveGasUrl()) {
+                showToast('กรุณาบันทึกการเชื่อมต่อ Google Sheets ก่อนคัดลอกลิงก์แชร์', 'error');
                 return;
             }
-            showToast('กำลังดึงข้อมูลล่าสุดจาก Google Sheets...', 'info');
+            fallbackCopyText(boundUrl, 'ลิงก์ระบบที่เชื่อม Google Sheets อัตโนมัติ');
+            showToast('คัดลอกลิงก์ที่ผูกฐานข้อมูล Google Sheets เรียบร้อยแล้ว สามารถส่งต่อให้ทุกหน่วยได้ทันที', 'success');
+        }
+
+        async function syncFromGoogleSheets(silent = false) {
+            const gasUrl = getActiveGasUrl();
+            if (!gasUrl) {
+                if (!silent) showToast('กรุณาบันทึก Web App URL ของ Google Sheets ก่อนซิงค์ข้อมูล', 'error');
+                return;
+            }
+            if (!silent) showToast('กำลังดึงข้อมูลล่าสุดจาก Google Sheets...', 'info');
             try {
-                const res = await fetch(gasUrl);
+                const res = await fetch(gasUrl + (gasUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
                 const data = await res.json();
-                if (data.status === 'success' && Array.isArray(data.records)) {
-                    records = data.records;
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-                    updateNavBadge();
-                    renderSubUnitLiveStatus();
-                    renderMonthlyView();
-                    renderDashboard();
-                    showToast(`ซิงค์ข้อมูลสำเร็จ (${records.length} รายการ)`, 'success');
+                if (data.status === 'success') {
+                    if (Array.isArray(data.subUnits) && data.subUnits.length > 0) {
+                        subUnits = data.subUnits;
+                        localStorage.setItem(UNITS_KEY, JSON.stringify(subUnits));
+                        renderUnitSelectDropdown();
+                        if (isAdminUnlocked) renderSetupUnitsTable();
+                    }
+                    if (Array.isArray(data.records)) {
+                        const cloudMap = new Map(data.records.map(r => [String(r.id), r]));
+                        records.forEach(localRec => {
+                            if (!cloudMap.has(String(localRec.id))) {
+                                cloudMap.set(String(localRec.id), localRec);
+                            }
+                        });
+                        records = Array.from(cloudMap.values());
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+                        updateNavBadge();
+                        renderSubUnitLiveStatus();
+                        if (isAdminUnlocked) {
+                            renderMonthlyView();
+                            renderDashboard();
+                        }
+                    }
+                    if (!silent) showToast(`ซิงค์ข้อมูลสำเร็จ (${records.length} รายการ)`, 'success');
                 } else {
-                    showToast('ไม่พบข้อมูลใน Google Sheets หรือรูปแบบไม่ถูกต้อง', 'error');
+                    if (!silent) showToast('ไม่พบข้อมูลใน Google Sheets หรือรูปแบบไม่ถูกต้อง', 'error');
                 }
             } catch (err) {
-                showToast('ไม่สามารถเชื่อมต่อ Google Sheets ได้ กรุณาตรวจสอบสิทธิ์ Web App (Anyone)', 'error');
+                if (!silent) showToast('ไม่สามารถเชื่อมต่อ Google Sheets ได้ กรุณาตรวจสอบสิทธิ์ Web App (Anyone)', 'error');
             }
         }
 
         function updateConnectionBadge() {
-            const gasUrl = localStorage.getItem(GAS_URL_KEY);
+            const gasUrl = getActiveGasUrl();
             const badge = document.getElementById('connection-status-badge');
             const input = document.getElementById('gas-url-input');
             if (input && gasUrl) input.value = gasUrl;
             if (!badge) return;
-            if (gasUrl && gasUrl.startsWith('https://')) {
+            if (gasUrl) {
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>ออนไลน์ (Google Sheets)</span>`;
             } else {
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-crimson-600"></span><span>โหมดในเครื่อง</span>`;
@@ -3226,7 +3302,7 @@ function doGet(e) {
                     nomineeName: 'ร.อ. กิตติพงษ์ วัฒนากูล',
                     nomineePosition: 'ผบ.มว.ซ่อมบำรุงฯ',
                     nomineeDept: 'ร้อย.บก.พัน.ซบร.บ.ทบ.',
-                    appointDate: '2022-04-01',
+                    appointDate: '1 เม.ย. 2565',
                     personnelType: 'นายทหารสัญญาบัตร',
                     serviceDuration: 'ครบ 6 เดือนขึ้นไป',
                     disciplineHistory: 'ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน',
@@ -3240,7 +3316,7 @@ function doGet(e) {
                     commanderOpinion: 'เห็นสมควรได้รับการคัดเลือกเป็นกำลังพลดีเด่นประจำเดือน เนื่องจากมีความรู้ความสามารถสูงและทุ่มเทเสียสละ',
                     recorderName: 'พ.ท. วีระชัย สุขสวัสดิ์',
                     recorderPosition: 'รอง ผบ.พัน.ซบร.บ.ทบ.',
-                    evalDate: new Date().toISOString().split('T')[0]
+                    evalDate: '12 ธ.ค. 2569'
                 },
                 {
                     id: 'DEMO-2-' + Date.now(),
@@ -3250,7 +3326,7 @@ function doGet(e) {
                     nomineeName: 'จ.ส.อ. สมศักดิ์ เพียรพยายาม',
                     nomineePosition: 'ช่างซ่อมเครื่องยนต์อากาศยาน ชั้น 1',
                     nomineeDept: 'หมวดซ่อมเครื่องยนต์ ร้อย.ซบร.1',
-                    appointDate: '2020-10-01',
+                    appointDate: '1 ต.ค. 2563',
                     personnelType: 'นายทหารประทวน',
                     serviceDuration: 'ครบ 6 เดือนขึ้นไป',
                     disciplineHistory: 'ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน',
@@ -3264,7 +3340,7 @@ function doGet(e) {
                     commanderOpinion: 'เห็นสมควรสนับสนุนให้ได้รับคัดเลือกเป็นกำลังพลดีเด่นประเภทนายทหารประทวน',
                     recorderName: 'ร.อ. ณัฐพล ใจกล้า',
                     recorderPosition: 'ผบ.ร้อย.ซบร.1 พัน.ซบร.บ.ทบ.',
-                    evalDate: new Date().toISOString().split('T')[0]
+                    evalDate: '12 ธ.ค. 2569'
                 },
                 {
                     id: 'DEMO-3-' + Date.now(),
@@ -3274,7 +3350,7 @@ function doGet(e) {
                     nomineeName: 'ส.อ. ธีรภัทร มั่นคง',
                     nomineePosition: 'เสมียนกำลังพลและธุรการ',
                     nomineeDept: 'บก.ร้อย.ซบร.2',
-                    appointDate: '2023-05-01',
+                    appointDate: '1 พ.ค. 2566',
                     personnelType: 'นายทหารประทวน',
                     serviceDuration: 'ครบ 6 เดือนขึ้นไป',
                     disciplineHistory: 'ไม่เคยถูกลงทัณฑ์และไม่อยู่ระหว่างสอบสวน',
@@ -3288,7 +3364,7 @@ function doGet(e) {
                     commanderOpinion: 'เป็นผู้มีความรับผิดชอบสูง สมควรได้รับการยกย่องเป็นกำลังพลดีเด่น',
                     recorderName: 'ร.อ. เอกราช ศรีวิไล',
                     recorderPosition: 'ผบ.ร้อย.ซบร.2 พัน.ซบร.บ.ทบ.',
-                    evalDate: new Date().toISOString().split('T')[0]
+                    evalDate: '12 ธ.ค. 2569'
                 }
             ];
 
@@ -3374,9 +3450,128 @@ function doGet(e) {
         }
 
         // =========================================================================
+        // 11.5 QR CODE GENERATOR & PRINT POSTER
+        // =========================================================================
+        function initSystemQrGenerator() {
+            const input = document.getElementById('system-qr-url-input');
+            if (!input) return;
+            const savedUrl = localStorage.getItem(SYSTEM_QR_URL_KEY);
+            if (savedUrl) {
+                input.value = buildShareableBoundUrl(savedUrl);
+            } else if (!input.value && window.location.href.startsWith('http')) {
+                input.value = buildShareableBoundUrl(window.location.href);
+            }
+            generateSystemQrCode();
+        }
+
+        function useCurrentPageUrlForQr() {
+            const input = document.getElementById('system-qr-url-input');
+            if (!input) return;
+            input.value = buildShareableBoundUrl(window.location.href);
+            generateSystemQrCode();
+            showToast('ดึงลิงก์พร้อมซิงค์ Google Sheets มาสร้าง QR Code แล้ว', 'info');
+        }
+
+        function generateSystemQrCode() {
+            const input = document.getElementById('system-qr-url-input');
+            const box = document.getElementById('system-qrcode-preview');
+            if (!input || !box) return;
+
+            const urlVal = input.value.trim();
+            if (!urlVal) {
+                box.innerHTML = `<span class="text-xs text-slate-400 text-center px-2">กรอกลิงก์ URL ด้านซ้ายเพื่อสร้าง QR Code</span>`;
+                return;
+            }
+
+            localStorage.setItem(SYSTEM_QR_URL_KEY, urlVal);
+            box.innerHTML = '';
+
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(box, {
+                    text: urlVal,
+                    width: 156,
+                    height: 156,
+                    colorDark: '#0f172a',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+        }
+
+        function downloadSystemQrPng() {
+            const box = document.getElementById('system-qrcode-preview');
+            const input = document.getElementById('system-qr-url-input');
+            if (!box || !input || !input.value.trim()) {
+                showToast('กรุณากรอกลิงก์ URL ก่อนบันทึกรูป QR Code', 'error');
+                return;
+            }
+            const canvas = box.querySelector('canvas');
+            const img = box.querySelector('img');
+            let dataUrl = '';
+            if (canvas) {
+                dataUrl = canvas.toDataURL('image/png');
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            }
+            if (!dataUrl) {
+                showToast('ไม่สามารถสร้างรูปภาพ QR Code ได้', 'error');
+                return;
+            }
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = 'QR_ระบบประเมินกำลังพลดีเด่น_พัน.ซบร.บ.ทบ..png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('บันทึกรูปภาพ QR Code เรียบร้อยแล้ว', 'success');
+        }
+
+        function printSystemQrPoster() {
+            const box = document.getElementById('system-qrcode-preview');
+            const input = document.getElementById('system-qr-url-input');
+            const urlVal = input?.value.trim() || '';
+            if (!box || !urlVal) {
+                showToast('กรุณากรอกลิงก์ URL ก่อนสั่งพิมพ์ใบประกาศ QR Code', 'error');
+                return;
+            }
+            const canvas = box.querySelector('canvas');
+            const img = box.querySelector('img');
+            const qrSrc = canvas ? canvas.toDataURL('image/png') : (img?.src || '');
+            if (!qrSrc) return;
+
+            const posterHtml = `
+                <div style="font-family:'Tahoma','Thonburi',sans-serif; border:3px solid #b91c1c; border-radius:18px; padding:28px 20px; text-align:center; background:#ffffff; color:#0f172a;">
+                    <div style="display:inline-block; background:#b91c1c; color:#ffffff; font-weight:bold; font-size:15px; padding:6px 18px; border-radius:999px; margin-bottom:14px;">
+                        ฝธก./กพ.พัน.ซบร.บ.ทบ.
+                    </div>
+                    <h1 style="font-size:24px; font-weight:bold; color:#0f172a; margin:0 0 8px 0;">
+                        ระบบส่งข้อมูลแบบประเมินกำลังพลดีเด่นประจำเดือน
+                    </h1>
+                    <p style="font-size:16px; color:#334155; font-weight:bold; margin:0 0 22px 0;">
+                        กองพันซ่อมบำรุงกรมการบินทหารบก (พัน.ซบร.บ.ทบ.)
+                    </p>
+                    <div style="display:inline-block; padding:18px; border:3px solid #1e3a8a; border-radius:20px; background:#ffffff; margin-bottom:18px;">
+                        <img src="${qrSrc}" alt="QR Code" style="width:240px; height:240px; display:block;" />
+                    </div>
+                    <div style="font-size:18px; font-weight:bold; color:#b91c1c; margin-bottom:8px;">
+                        สแกน QR Code เพื่อเข้ากรอกแบบประเมินออนไลน์
+                    </div>
+                    <div style="font-size:13px; color:#475569; word-break:break-all; max-width:520px; margin:0 auto 18px auto; background:#f8fafc; padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1;">
+                        ${escapeHtml(urlVal)}
+                    </div>
+                    <div style="font-size:13px; color:#0f172a; background:#fef2f2; border:1px solid #fecaca; padding:12px; border-radius:12px; max-width:500px; margin:0 auto;">
+                        <b>ขั้นตอนการใช้งาน:</b> 1. สแกน QR Code &nbsp; 2. เลือกเดือนและสังกัดหน่วย &nbsp; 3. กรอกรหัสผ่านหน่วยและให้คะแนน &nbsp; 4. กดส่งแบบประเมิน
+                    </div>
+                </div>
+            `;
+            openDirectPrintSheet(posterHtml, 'ใบประกาศ_QR_ระบบประเมินกำลังพลดีเด่น');
+        }
+
+        // =========================================================================
         // 12. INITIALIZATION
         // =========================================================================
         async function initApp() {
+            applyGasUrlFromQueryParam();
             await initializeSecurityStore();
             populateThaiDateSelectors();
             populateMonthDropdowns();
@@ -3388,6 +3583,9 @@ function doGet(e) {
             const evalDateInput = document.getElementById('eval-date');
             if (evalDateInput && !evalDateInput.value) {
                 setThaiDateSelectorsFromValue('eval', new Date().toISOString().split('T')[0]);
+            }
+            if (getActiveGasUrl()) {
+                syncFromGoogleSheets(true);
             }
         }
 
