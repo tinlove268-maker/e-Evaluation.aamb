@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- html2pdf.js for 100% reliable A4 PDF export/print on Mobile, iPad, and Desktop -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- SheetJS (xlsx) for native .xlsx Excel file generation without format mismatch warnings -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -800,12 +802,13 @@
 
                 <!-- Sub-Units List Table -->
                 <div class="overflow-x-auto border border-crimson-200 rounded-xl">
-                    <table class="w-full text-left border-collapse min-w-[520px]">
+                    <table class="w-full text-left border-collapse min-w-[640px]">
                         <thead>
                             <tr class="bg-crimson-600 text-white text-xs sm:text-sm">
                                 <th class="py-2.5 px-3 w-12 text-center">#</th>
                                 <th class="py-2.5 px-3">ชื่อหน่วยงานย่อย</th>
-                                <th class="py-2.5 px-3 w-52">ตั้งรหัสผ่านใหม่ (เข้ารหัสปลอดภัย)</th>
+                                <th class="py-2.5 px-3 w-44">รหัสผ่านปัจจุบัน</th>
+                                <th class="py-2.5 px-3 w-52">ตั้งรหัสผ่านใหม่</th>
                                 <th class="py-2.5 px-3 w-28 text-center">จัดการ</th>
                             </tr>
                         </thead>
@@ -1185,7 +1188,8 @@ function doGet(e) {
                     hashedUnits.push({
                         id: def.id,
                         name: def.name,
-                        passHash: await computePasscodeHash(def.initPass)
+                        passHash: await computePasscodeHash(def.initPass),
+                        plainPass: def.initPass
                     });
                 }
                 subUnits = hashedUnits;
@@ -1732,10 +1736,27 @@ function doGet(e) {
         function renderSetupUnitsTable() {
             const tbody = document.getElementById('setup-units-tbody');
             if (!tbody) return;
-            tbody.innerHTML = subUnits.map((u, idx) => `
+            tbody.innerHTML = subUnits.map((u, idx) => {
+                const hasPlain = Boolean(u.plainPass);
+                return `
                 <tr>
                     <td class="py-2.5 px-3 text-center font-bold">${idx + 1}</td>
                     <td class="py-2.5 px-3 font-bold">${escapeHtml(u.name)}</td>
+                    <td class="py-2.5 px-3">
+                        ${hasPlain ? `
+                            <div class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-1">
+                                <span id="unit-pass-text-${u.id}" data-visible="0" class="font-mono font-bold text-xs text-slate-800 tracking-wider">••••••</span>
+                                <button type="button" onclick="toggleUnitPassDisplay('${u.id}')" class="text-slate-600 hover:text-crimson-600 p-0.5" title="แสดง/ซ่อนรหัสผ่าน">
+                                    <i id="unit-pass-eye-${u.id}" class="fa-regular fa-eye text-xs"></i>
+                                </button>
+                                <button type="button" onclick="copyUnitPass('${u.id}')" class="text-slate-600 hover:text-emerald-600 p-0.5" title="คัดลอกรหัสผ่าน">
+                                    <i class="fa-regular fa-copy text-xs"></i>
+                                </button>
+                            </div>
+                        ` : `
+                            <span class="text-[11px] text-slate-500 italic">ตั้งรหัสใหม่เพื่อแสดง</span>
+                        `}
+                    </td>
                     <td class="py-2.5 px-3">
                         <div class="flex items-center gap-1.5">
                             <input type="password" id="unit-new-pass-${u.id}" maxlength="32" placeholder="ตั้งรหัสผ่านใหม่..." class="w-full rounded-lg border border-crimson-300 px-2.5 py-1 text-xs font-bold text-black">
@@ -1750,7 +1771,41 @@ function doGet(e) {
                         </button>
                     </td>
                 </tr>
-            `).join('');
+                `;
+            }).join('');
+        }
+
+        function toggleUnitPassDisplay(unitId) {
+            if (!isAdminUnlocked) return;
+            const unit = subUnits.find(u => u.id === unitId);
+            const textEl = document.getElementById(`unit-pass-text-${unitId}`);
+            const eyeEl = document.getElementById(`unit-pass-eye-${unitId}`);
+            if (!unit || !unit.plainPass || !textEl) return;
+
+            const isVisible = textEl.dataset.visible === '1';
+            if (isVisible) {
+                textEl.textContent = '••••••';
+                textEl.dataset.visible = '0';
+                if (eyeEl) eyeEl.className = 'fa-regular fa-eye text-xs';
+            } else {
+                textEl.textContent = unit.plainPass;
+                textEl.dataset.visible = '1';
+                if (eyeEl) eyeEl.className = 'fa-regular fa-eye-slash text-xs';
+            }
+        }
+
+        function copyUnitPass(unitId) {
+            if (!isAdminUnlocked) return;
+            const unit = subUnits.find(u => u.id === unitId);
+            if (!unit || !unit.plainPass) return;
+
+            const temp = document.createElement('textarea');
+            temp.value = unit.plainPass;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`คัดลอกรหัสผ่านของ "${unit.name}" แล้ว`, 'success');
         }
 
         async function addSubUnit() {
@@ -1768,7 +1823,7 @@ function doGet(e) {
                 return;
             }
             const passHash = await computePasscodeHash(passcode);
-            subUnits.push({ id: 'U-' + Date.now(), name, passHash });
+            subUnits.push({ id: 'U-' + Date.now(), name, passHash, plainPass: passcode });
             localStorage.setItem(UNITS_KEY, JSON.stringify(subUnits));
             nameInput.value = '';
             passInput.value = '';
@@ -1788,8 +1843,10 @@ function doGet(e) {
                 return;
             }
             unit.passHash = await computePasscodeHash(newPass);
+            unit.plainPass = newPass;
             localStorage.setItem(UNITS_KEY, JSON.stringify(subUnits));
             inputEl.value = '';
+            renderSetupUnitsTable();
             showToast(`อัปเดตรหัสผ่านของ "${unit.name}" เรียบร้อยแล้ว`, 'success');
         }
 
@@ -2523,7 +2580,7 @@ function doGet(e) {
                         <div style="text-align:center;">
                             <p>ลงชื่อ ...................................................... ประธานกรรมการ</p>
                             <p>( ...................................................... )</p>
-                            <p>รอง ผบ.พัน.ซบร.บ.ทบ.</p>
+                            <p>ผบ.พัน.ซบร.บ.ทบ.</p>
                         </div>
                     </div>
                 </div>
@@ -2810,19 +2867,31 @@ function doGet(e) {
             }
             showToast('กำลังสร้างไฟล์ PDF พอดี 1 หน้ากระดาษ A4...', 'info');
 
-            const prevMaxWidth = element.style.maxWidth;
-            const prevWidth = element.style.width;
-            const prevPadding = element.style.padding;
-            const prevMargin = element.style.margin;
-            element.style.maxWidth = '730px';
-            element.style.width = '730px';
-            element.style.padding = '0px';
-            element.style.margin = '0 auto';
+            // สร้างกล่องเรนเดอร์ชั่วคราวชิดขอบซ้ายบน เพื่อป้องกันภาพถูกตัดขอบซ้าย (mx-auto offset bug)
+            const renderStage = document.createElement('div');
+            renderStage.style.position = 'fixed';
+            renderStage.style.left = '0';
+            renderStage.style.top = '0';
+            renderStage.style.width = '730px';
+            renderStage.style.background = '#ffffff';
+            renderStage.style.zIndex = '-1';
+            renderStage.style.padding = '0';
+            renderStage.style.margin = '0';
+
+            const clonedSheet = element.cloneNode(true);
+            clonedSheet.className = 'bg-white';
+            clonedSheet.style.maxWidth = '730px';
+            clonedSheet.style.width = '730px';
+            clonedSheet.style.padding = '0';
+            clonedSheet.style.margin = '0';
+
+            renderStage.appendChild(clonedSheet);
+            document.body.appendChild(renderStage);
 
             const finalFilename = `${sanitizeFilename(fileBaseName || 'แบบประเมินกำลังพลดีเด่น')}.pdf`;
 
             const opt = {
-                margin: [6, 8, 6, 8],
+                margin: [8, 8, 8, 8],
                 filename: finalFilename,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: {
@@ -2830,24 +2899,20 @@ function doGet(e) {
                     useCORS: true,
                     width: 730,
                     windowWidth: 730,
+                    x: 0,
+                    y: 0,
                     scrollX: 0,
                     scrollY: 0
                 },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
 
-            html2pdf().set(opt).from(element).save().then(() => {
-                element.style.maxWidth = prevMaxWidth;
-                element.style.width = prevWidth;
-                element.style.padding = prevPadding;
-                element.style.margin = prevMargin;
+            html2pdf().set(opt).from(clonedSheet).save().then(() => {
+                if (renderStage.parentNode) renderStage.parentNode.removeChild(renderStage);
                 if (autoCloseAfter) closeDirectPrintSheet();
                 showToast(`ดาวน์โหลดไฟล์ "${finalFilename}" เรียบร้อยแล้ว`, 'success');
             }).catch(() => {
-                element.style.maxWidth = prevMaxWidth;
-                element.style.width = prevWidth;
-                element.style.padding = prevPadding;
-                element.style.margin = prevMargin;
+                if (renderStage.parentNode) renderStage.parentNode.removeChild(renderStage);
                 if (autoCloseAfter) closeDirectPrintSheet();
             });
         }
@@ -2855,10 +2920,75 @@ function doGet(e) {
         function exportSingleRecordExcelA4(recordId) {
             const r = records.find(item => item.id === recordId);
             if (!r) return;
-            const formHtml = buildOfficialSingleFormHTML(r);
             const safeName = sanitizeFilename(r.nomineeName || 'กำลังพลดีเด่น');
-            const sheetTitle = escapeXmlText(`แบบประเมิน_${r.nomineeName || 'กำลังพลดีเด่น'}`).substring(0, 31);
 
+            if (typeof XLSX !== 'undefined') {
+                const gradeText = r.totalScore >= 90 ? 'ดีเยี่ยม'
+                    : r.totalScore >= 80 ? 'ดีมาก'
+                    : r.totalScore >= 70 ? 'ดี'
+                    : r.totalScore >= 60 ? 'ปานกลาง'
+                    : 'ต้องปรับปรุง';
+
+                const rows = [
+                    [`แบบประเมินคัดเลือกกำลังพลดีเด่นประจำเดือน (${r.personnelType})`],
+                    [`ประจำเดือน ${r.period} | สังกัดหน่วย: ${r.unitName}`],
+                    [],
+                    ['ส่วนที่ 1 : ข้อมูลผู้รับการประเมิน'],
+                    ['ยศ - ชื่อ - สกุล', r.nomineeName || '', 'ตำแหน่ง', r.nomineePosition || ''],
+                    ['สังกัด / ฝ่าย / แผนก', r.nomineeDept || '', 'วันที่บรรจุ', r.appointDate || '-'],
+                    ['ระยะเวลาปฏิบัติงาน', r.serviceDuration || '', 'ประวัติทางวินัย', r.disciplineHistory || ''],
+                    [],
+                    ['ส่วนที่ 2 : ตารางการประเมินผลการปฏิบัติงาน'],
+                    ['ลำดับ', 'หัวข้อและรายละเอียดตัวชี้วัด', 'คะแนนเต็ม', 'คะแนนที่ได้', 'หมายเหตุ / หลักฐาน']
+                ];
+
+                FORM_STRUCTURE.forEach((cat, cIdx) => {
+                    rows.push([cat.title]);
+                    cat.items.forEach(q => {
+                        rows.push([
+                            q.no,
+                            q.text,
+                            q.max,
+                            Number(r.scores?.[q.idx] ?? 0),
+                            r.remarks?.[q.idx] || ''
+                        ]);
+                    });
+                    rows.push(['', cat.sumLabel, cat.maxTotal, Number(r.catTotals?.[cIdx] ?? 0), '']);
+                });
+
+                rows.push(
+                    ['', 'รวมคะแนนทั้งสิ้น (คะแนนเต็ม 100 คะแนน)', 100, Number(r.totalScore) || 0, gradeText],
+                    [],
+                    ['ส่วนที่ 3 : ผลงานเด่นและเหตุผลประกอบการเสนอชื่อ'],
+                    ['1. ผลงานดีเด่นด้านการปฏิบัติหน้าที่หรือภารกิจสำคัญ', r.ach1 || '-'],
+                    ['2. ความคิดริเริ่มสร้างสรรค์ การพัฒนางาน หรือการแก้ไขปัญหาเฉพาะหน้า', r.ach2 || '-'],
+                    ['3. ความประพฤติ วินัย และคุณธรรมจริยธรรมที่เป็นแบบอย่างที่ดี', r.ach3 || '-'],
+                    [],
+                    ['ส่วนที่ 4 : ความเห็นและการรับรองของผู้บังคับบัญชาโดยตรง (ผู้ประเมิน)'],
+                    ['ความเห็นของผู้บังคับบัญชา', r.commanderOpinion || '-'],
+                    ['ผู้ประเมิน', r.recorderName || '', 'ตำแหน่งผู้ประเมิน', r.recorderPosition || ''],
+                    ['วันที่ประเมิน', r.evalDate || '']
+                );
+
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet(rows);
+                ws['!cols'] = [
+                    { wch: 16 },
+                    { wch: 52 },
+                    { wch: 14 },
+                    { wch: 16 },
+                    { wch: 32 }
+                ];
+                ws['!pageSetup'] = { paperSize: 9, orientation: 'portrait', fitToWidth: 1, fitToHeight: 1 };
+                const sheetName = escapeXmlText(`แบบประเมิน_${r.nomineeName || 'กำลังพล'}`).substring(0, 31) || 'แบบประเมิน';
+                XLSX.utils.book_append_sheet(wb, ws, sheetName);
+                XLSX.writeFile(wb, `${safeName}.xlsx`);
+                showToast(`ดาวน์โหลดไฟล์ "${safeName}.xlsx" เรียบร้อยแล้ว`, 'success');
+                return;
+            }
+
+            const formHtml = buildOfficialSingleFormHTML(r);
+            const sheetTitle = escapeXmlText(`แบบประเมิน_${r.nomineeName || 'กำลังพลดีเด่น'}`).substring(0, 31);
             const excelDoc = `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:x="urn:schemas-microsoft-com:office:excel"
@@ -2866,52 +2996,6 @@ function doGet(e) {
       xmlns="http://www.w3.org/TR/REC-html40">
 <head>
     <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8">
-    <meta name="ProgId" content="Excel.Sheet">
-    <meta name="Generator" content="RTA Aviation Evaluation System">
-    <!--[if gte mso 9]>
-    <xml>
-        <x:ExcelWorkbook>
-            <x:ExcelWorksheets>
-                <x:ExcelWorksheet>
-                    <x:Name>${sheetTitle}</x:Name>
-                    <x:WorksheetOptions>
-                        <x:DisplayGridlines/>
-                        <x:Print>
-                            <x:ValidPrinterInfo/>
-                            <x:FitToPage/>
-                            <x:FitWidth>1</x:FitWidth>
-                            <x:FitHeight>1</x:FitHeight>
-                        </x:Print>
-                        <x:PageSetup>
-                            <x:Layout x:Orientation="Portrait"/>
-                            <x:PageMargins x:Bottom="0.4" x:Left="0.4" x:Right="0.4" x:Top="0.4"/>
-                        </x:PageSetup>
-                    </x:WorksheetOptions>
-                </x:ExcelWorksheet>
-            </x:ExcelWorksheets>
-        </x:ExcelWorkbook>
-    </xml>
-    <![endif]-->
-    <style>
-        @page { size: A4 portrait; margin: 8mm; }
-        body {
-            font-family: 'Sarabun', 'Tahoma', 'TH Sarabun New', sans-serif;
-            color: #0f172a;
-            background: #ffffff;
-            margin: 0;
-            padding: 8px;
-        }
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            mso-displayed-currency: "THB";
-        }
-        td, th {
-            border: 1px solid #64748b;
-            padding: 4px 6px;
-            vertical-align: middle;
-        }
-    </style>
 </head>
 <body>${formHtml}</body>
 </html>`;
@@ -2933,99 +3017,84 @@ function doGet(e) {
                 return;
             }
 
+            const unitSuffix = filterUnit === 'ALL' ? 'ทุกหน่วย' : sanitizeFilename(filterUnit);
+            const filenameBase = `สรุปผลกำลังพลดีเด่น_${unitSuffix}_${sanitizeFilename(selectedMonth)}`;
+
+            if (typeof XLSX !== 'undefined') {
+                const sheetRows = [
+                    ['สรุปรายชื่อและผลคะแนนการคัดเลือกกำลังพลดีเด่น (ฝธก./กพ.พัน.ซบร.บ.ทบ.)'],
+                    [`ประจำเดือน ${selectedMonth} | หน่วยงาน: ${filterUnit === 'ALL' ? 'ทุกหน่วยงานย่อย' : filterUnit}`],
+                    [],
+                    [
+                        'อันดับ', 'ยศ - ชื่อ - สกุล', 'ตำแหน่ง', 'ประเภท', 'สังกัดหน่วย',
+                        'หมวด 1 (30)', 'หมวด 2 (40)', 'หมวด 3 (20)', 'หมวด 4 (10)',
+                        'รวม (100)', 'ระดับ', 'ผลงานเด่น', 'ความเห็นผู้บังคับบัญชา'
+                    ]
+                ];
+
+                list.forEach((r, i) => {
+                    const c = r.catTotals || [0, 0, 0, 0];
+                    const grade = r.totalScore >= 90 ? 'ดีเยี่ยม' : r.totalScore >= 80 ? 'ดีมาก' : r.totalScore >= 70 ? 'ดี' : r.totalScore >= 60 ? 'ปานกลาง' : 'ต้องปรับปรุง';
+                    sheetRows.push([
+                        i + 1,
+                        sanitizeExcelFormula(r.nomineeName),
+                        sanitizeExcelFormula(r.nomineePosition),
+                        sanitizeExcelFormula(r.personnelType),
+                        sanitizeExcelFormula(r.unitName),
+                        Number(c[0]) || 0,
+                        Number(c[1]) || 0,
+                        Number(c[2]) || 0,
+                        Number(c[3]) || 0,
+                        Number(r.totalScore) || 0,
+                        grade,
+                        sanitizeExcelFormula(r.achievementDesc || ''),
+                        sanitizeExcelFormula(r.commanderOpinion || '')
+                    ]);
+                });
+
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet(sheetRows);
+                ws['!cols'] = [
+                    { wch: 8 }, { wch: 24 }, { wch: 26 }, { wch: 20 }, { wch: 26 },
+                    { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 },
+                    { wch: 12 }, { wch: 36 }, { wch: 32 }
+                ];
+                ws['!pageSetup'] = { paperSize: 9, orientation: 'landscape', fitToWidth: 1, fitToHeight: 0 };
+                const sheetName = escapeXmlText(`สรุปผล_${selectedMonth}`).substring(0, 31) || 'สรุปผล';
+                XLSX.utils.book_append_sheet(wb, ws, sheetName);
+                XLSX.writeFile(wb, `${filenameBase}.xlsx`);
+                showToast(`ดาวน์โหลดไฟล์ "${filenameBase}.xlsx" เรียบร้อยแล้ว`, 'success');
+                return;
+            }
+
             const rows = list.map((r, i) => {
                 const c = r.catTotals || [0, 0, 0, 0];
                 const grade = r.totalScore >= 90 ? 'ดีเยี่ยม' : r.totalScore >= 80 ? 'ดีมาก' : r.totalScore >= 70 ? 'ดี' : r.totalScore >= 60 ? 'ปานกลาง' : 'ต้องปรับปรุง';
                 return `
                     <tr>
-                        <td style="text-align:center; mso-number-format:'0';">${i + 1}</td>
-                        <td style="mso-number-format:'@'; font-weight:bold;">${escapeHtml(sanitizeExcelFormula(r.nomineeName))}</td>
-                        <td style="mso-number-format:'@';">${escapeHtml(sanitizeExcelFormula(r.nomineePosition))}</td>
-                        <td style="mso-number-format:'@';">${escapeHtml(sanitizeExcelFormula(r.personnelType))}</td>
-                        <td style="mso-number-format:'@';">${escapeHtml(sanitizeExcelFormula(r.unitName))}</td>
-                        <td style="text-align:center; mso-number-format:'0';">${Number(c[0]) || 0}</td>
-                        <td style="text-align:center; mso-number-format:'0';">${Number(c[1]) || 0}</td>
-                        <td style="text-align:center; mso-number-format:'0';">${Number(c[2]) || 0}</td>
-                        <td style="text-align:center; mso-number-format:'0';">${Number(c[3]) || 0}</td>
-                        <td style="text-align:center; font-weight:bold; color:#1e3a8a; mso-number-format:'0';">${Number(r.totalScore) || 0}</td>
-                        <td style="text-align:center; font-weight:bold; mso-number-format:'@';">${escapeHtml(grade)}</td>
-                        <td style="mso-number-format:'@';">${escapeHtml(sanitizeExcelFormula(r.achievementDesc || ''))}</td>
-                        <td style="mso-number-format:'@';">${escapeHtml(sanitizeExcelFormula(r.commanderOpinion || ''))}</td>
+                        <td style="text-align:center;">${i + 1}</td>
+                        <td>${escapeHtml(sanitizeExcelFormula(r.nomineeName))}</td>
+                        <td>${escapeHtml(sanitizeExcelFormula(r.nomineePosition))}</td>
+                        <td>${escapeHtml(sanitizeExcelFormula(r.personnelType))}</td>
+                        <td>${escapeHtml(sanitizeExcelFormula(r.unitName))}</td>
+                        <td style="text-align:center;">${Number(c[0]) || 0}</td>
+                        <td style="text-align:center;">${Number(c[1]) || 0}</td>
+                        <td style="text-align:center;">${Number(c[2]) || 0}</td>
+                        <td style="text-align:center;">${Number(c[3]) || 0}</td>
+                        <td style="text-align:center;">${Number(r.totalScore) || 0}</td>
+                        <td style="text-align:center;">${escapeHtml(grade)}</td>
+                        <td>${escapeHtml(sanitizeExcelFormula(r.achievementDesc || ''))}</td>
+                        <td>${escapeHtml(sanitizeExcelFormula(r.commanderOpinion || ''))}</td>
                     </tr>
                 `;
             }).join('');
 
-            const sheetName = escapeXmlText(`สรุปผล_${selectedMonth}`).substring(0, 31);
-
             const excelHtml = `<?xml version="1.0" encoding="UTF-8"?>
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:x="urn:schemas-microsoft-com:office:excel"
-      xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
-      xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-    <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8">
-    <meta name="ProgId" content="Excel.Sheet">
-    <meta name="Generator" content="RTA Aviation Evaluation System">
-    <!--[if gte mso 9]>
-    <xml>
-        <x:ExcelWorkbook>
-            <x:ExcelWorksheets>
-                <x:ExcelWorksheet>
-                    <x:Name>${sheetName}</x:Name>
-                    <x:WorksheetOptions>
-                        <x:DisplayGridlines/>
-                        <x:Print>
-                            <x:ValidPrinterInfo/>
-                            <x:FitToPage/>
-                            <x:FitWidth>1</x:FitWidth>
-                            <x:FitHeight>0</x:FitHeight>
-                        </x:Print>
-                        <x:PageSetup>
-                            <x:Layout x:Orientation="Landscape"/>
-                            <x:PageMargins x:Bottom="0.4" x:Left="0.4" x:Right="0.4" x:Top="0.4"/>
-                        </x:PageSetup>
-                    </x:WorksheetOptions>
-                </x:ExcelWorksheet>
-            </x:ExcelWorksheets>
-        </x:ExcelWorkbook>
-    </xml>
-    <![endif]-->
-    <style>
-        @page { size: A4 landscape; margin: 10mm; }
-        body { font-family: 'Sarabun', 'Tahoma', 'TH Sarabun New', sans-serif; font-size: 13px; color: #0f172a; }
-        table { border-collapse: collapse; width: 100%; }
-        th { background-color: #1e3a8a; color: #ffffff; font-weight: bold; border: 1px solid #334155; padding: 6px; }
-        td { border: 1px solid #64748b; padding: 5px; vertical-align: top; }
-    </style>
-</head>
-<body>
-    <h2 style="text-align:center; color:#1e3a8a; margin-bottom:4px;">สรุปรายชื่อและผลคะแนนการคัดเลือกกำลังพลดีเด่น (ฝธก./กพ.พัน.ซบร.บ.ทบ.)</h2>
-    <p style="text-align:center; margin-top:0; margin-bottom:10px;">ประจำเดือน ${escapeHtml(selectedMonth)} | หน่วยงาน: ${escapeHtml(filterUnit === 'ALL' ? 'ทุกหน่วยงานย่อย' : filterUnit)}</p>
-    <table>
-        <thead>
-            <tr>
-                <th>อันดับ</th>
-                <th>ยศ - ชื่อ - สกุล</th>
-                <th>ตำแหน่ง</th>
-                <th>ประเภท</th>
-                <th>สังกัดหน่วย</th>
-                <th>หมวด 1 (30)</th>
-                <th>หมวด 2 (40)</th>
-                <th>หมวด 3 (20)</th>
-                <th>หมวด 4 (10)</th>
-                <th>รวม (100)</th>
-                <th>ระดับ</th>
-                <th>ผลงานเด่น</th>
-                <th>ความเห็นผู้บังคับบัญชา</th>
-            </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-    </table>
-</body>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8"></head>
+<body><table><tbody>${rows}</tbody></table></body>
 </html>`;
-
-            const unitSuffix = filterUnit === 'ALL' ? 'ทุกหน่วย' : sanitizeFilename(filterUnit);
-            triggerExcelDownload(excelHtml, `สรุปผลกำลังพลดีเด่น_${unitSuffix}_${sanitizeFilename(selectedMonth)}.xls`);
+            triggerExcelDownload(excelHtml, `${filenameBase}.xls`);
         }
 
         function escapeXmlText(str) {
